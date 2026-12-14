@@ -1,0 +1,3599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آفاق الملكوت — ما وراء المجهول | رحلة فلكية إسلامية ثلاثية الأبعاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-void: #03050a;
+      --bg-deep: #070b14;
+      --bg-card: rgba(11, 16, 28, 0.76);
+      --bg-card-hover: rgba(16, 24, 38, 0.9);
+      --accent-gold: #e8c36b;
+      --accent-gold-deep: #c59638;
+      --accent-emerald: #14b8a6;
+      --accent-emerald-dark: #0f766e;
+      --accent-ember: #f97316;
+      --accent-crimson: #dc2626;
+      --text-primary: #f7f4ec;
+      --text-secondary: rgba(236, 232, 222, 0.78);
+      --text-muted: rgba(205, 198, 184, 0.54);
+      --border-subtle: rgba(232, 195, 107, 0.16);
+      --border-glow: rgba(232, 195, 107, 0.52);
+      --font-ar: 'Cairo', system-ui, -apple-system, sans-serif;
+      --font-quran: 'Amiri', Georgia, serif;
+      --font-display: 'Orbitron', 'Cairo', sans-serif;
+      --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-lg: 24px;
+      --radius-md: 15px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-ar);
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--bg-void);
+      color: var(--text-primary);
+      line-height: 1.8;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.locked { overflow: hidden; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #04070e; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent-emerald));
+      border-radius: 3px;
+    }
+
+    /* Persistent 3D Cosmic Background + 3D Islamic Astrolabe */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle Islamic Geometric Lattice Overlay */
+    .islamic-lattice-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23e8c36b' stroke-width='0.7'%3E%3Cpolygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='12'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 96px 96px;
+    }
+
+    .cosmic-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(20, 184, 166, 0.1) 0%, transparent 46%),
+        radial-gradient(circle at 85% 78%, rgba(232, 195, 107, 0.09) 0%, transparent 50%),
+        radial-gradient(ellipse at center, transparent 42%, rgba(2, 4, 9, 0.86) 100%);
+    }
+
+    #cursor-glow {
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle, rgba(232, 195, 107, 0.12) 0%, rgba(20, 184, 166, 0.05) 45%, transparent 72%);
+      transform: translate(-50%, -50%);
+      transition: opacity 0.4s ease;
+      opacity: 0;
+      mix-blend-mode: screen;
+    }
+
+    /* Preloader with Rotating Islamic 8-Pointed Star */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #091220, #020408 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 0.9s var(--ease-cinematic), visibility 0.9s;
+    }
+
+    #preloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-star-wrap {
+      width: 104px;
+      height: 104px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-svg-outer {
+      position: absolute;
+      inset: 0;
+      animation: spin 10s linear infinite;
+    }
+
+    .loader-svg-inner {
+      position: absolute;
+      inset: 14px;
+      animation: spinReverse 6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+
+    .loader-bismillah {
+      font-family: var(--font-quran);
+      font-size: 1.5rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.02em;
+    }
+
+    .loader-bar-wrap {
+      width: 230px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-gold), var(--accent-ember));
+      transition: width 0.25s ease;
+    }
+
+    .loader-status {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Top Scroll Progress */
+    .scroll-progress-track {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 3px;
+      z-index: 120;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .scroll-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(270deg, var(--accent-emerald), var(--accent-gold), var(--accent-ember));
+      box-shadow: 0 0 14px rgba(232, 195, 107, 0.85);
+      transition: width 0.1s linear;
+    }
+
+    /* Navigation Bar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 100;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(5, 9, 18, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(232, 195, 107, 0.18);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 28s linear infinite;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-ar {
+      font-size: 1rem;
+      color: var(--accent-gold);
+      font-weight: 800;
+    }
+
+    .brand-en {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: #fff;
+      background: rgba(232, 195, 107, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(232, 195, 107, 0.45);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(232, 195, 107, 0.06);
+      border: 1px solid rgba(232, 195, 107, 0.25);
+      color: var(--text-primary);
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-ar);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-gold);
+      background: rgba(232, 195, 107, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent-emerald);
+      background: rgba(20, 184, 166, 0.2);
+      box-shadow: 0 0 18px rgba(20, 184, 166, 0.3);
+    }
+
+    .sound-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+    }
+
+    .sound-bars span {
+      width: 2.5px;
+      height: 4px;
+      background: var(--text-secondary);
+      border-radius: 2px;
+    }
+
+    .icon-btn.active .sound-bars span {
+      background: var(--accent-gold);
+      animation: eqPulse 0.85s ease-in-out infinite alternate;
+    }
+
+    .icon-btn.active .sound-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .icon-btn.active .sound-bars span:nth-child(3) { animation-delay: 0.4s; }
+    .icon-btn.active .sound-bars span:nth-child(4) { animation-delay: 0.15s; }
+
+    @keyframes eqPulse {
+      from { height: 3px; }
+      to { height: 13px; }
+    }
+
+    .hamburger-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(4, 8, 16, 0.97);
+      backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.4s var(--ease-cinematic);
+    }
+
+    .mobile-drawer.open { opacity: 1; visibility: visible; }
+
+    .mobile-drawer a {
+      text-decoration: none;
+      color: var(--text-primary);
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 12px;
+      transition: all 0.25s ease;
+    }
+
+    .mobile-drawer a:hover {
+      color: var(--accent-gold);
+      background: rgba(232, 195, 107, 0.12);
+    }
+
+    .mobile-close {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 195, 107, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    /* Side Chapter Indicator */
+    .chapter-rail {
+      position: fixed;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .rail-dot {
+      position: relative;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      transform: rotate(45deg);
+      border: 1.5px solid rgba(232, 195, 107, 0.45);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      padding: 0;
+    }
+
+    .rail-dot:hover, .rail-dot.active {
+      background: var(--accent-gold);
+      border-color: #fff;
+      box-shadow: 0 0 14px rgba(232, 195, 107, 0.9);
+      transform: rotate(45deg) scale(1.25);
+    }
+
+    .rail-tooltip {
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-45deg) translateX(-8px);
+      background: rgba(7, 12, 22, 0.95);
+      border: 1px solid rgba(232, 195, 107, 0.4);
+      color: var(--accent-gold);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .rail-dot:hover .rail-tooltip {
+      opacity: 1;
+      transform: translateY(-50%) rotate(-45deg) translateX(0);
+    }
+
+    /* Main Content */
+    main { position: relative; z-index: 10; }
+
+    section.chapter-section {
+      position: relative;
+      min-height: 100vh;
+      padding: 108px 6vw 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Hero Opening */
+    #hero {
+      min-height: 100vh;
+      max-width: 100%;
+      padding: 102px 6vw 52px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-bismillah {
+      font-family: var(--font-quran);
+      font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+      color: var(--accent-gold);
+      margin-bottom: 14px;
+      text-shadow: 0 0 24px rgba(232, 195, 107, 0.4);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 195, 107, 0.42);
+      background: rgba(15, 118, 110, 0.16);
+      color: var(--accent-gold);
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 12px var(--accent-emerald);
+      animation: pulseGlow 2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.65); opacity: 0.45; }
+    }
+
+    .hero-title-ar {
+      font-size: clamp(2.5rem, 6vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.12;
+      background: linear-gradient(180deg, #ffffff 18%, #f4dc9e 68%, #c59638 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 8px 34px rgba(232, 195, 107, 0.25));
+      margin-bottom: 10px;
+    }
+
+    .hero-title-en {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 2.2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      color: var(--accent-emerald);
+      margin-bottom: 22px;
+      direction: ltr;
+    }
+
+    .hero-intro {
+      max-width: 740px;
+      font-size: clamp(1rem, 1.38vw, 1.16rem);
+      color: var(--text-secondary);
+      margin: 0 auto 34px;
+      line-height: 1.95;
+    }
+
+    .cta-magnetic {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 17px 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 208, 118, 0.7);
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.92), rgba(197, 150, 56, 0.92));
+      color: #fff;
+      font-family: var(--font-ar);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 38px rgba(232, 195, 107, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 0.25s var(--ease-cinematic), box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .cta-magnetic::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.3) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.75s ease;
+    }
+
+    .cta-magnetic:hover::before { transform: translateX(130%); }
+
+    .cta-magnetic:hover {
+      box-shadow: 0 0 58px rgba(232, 195, 107, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .hero-scroll-hint {
+      position: relative;
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .scroll-mouse {
+      width: 22px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(232, 195, 107, 0.45);
+      position: relative;
+    }
+
+    .scroll-mouse::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--accent-gold);
+      animation: mouseDrop 1.8s infinite;
+    }
+
+    @keyframes mouseDrop {
+      0% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, 14px); }
+    }
+
+    /* Islamic Geometric Section Ornament & Ayah Banner */
+    .islamic-ornament {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .ornament-line {
+      height: 1px;
+      width: 56px;
+      background: linear-gradient(270deg, var(--accent-gold), transparent);
+    }
+
+    .chapter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+    }
+
+    .chapter-header { margin-bottom: 30px; }
+
+    .chapter-title {
+      font-size: clamp(1.9rem, 4.1vw, 3.35rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #ffffff 30%, #e8c36b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .chapter-lead {
+      max-width: 790px;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.9;
+    }
+
+    .ayah-banner {
+      margin-top: 18px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.16), rgba(232, 195, 107, 0.1));
+      border: 1px solid rgba(232, 195, 107, 0.35);
+      backdrop-filter: blur(10px);
+    }
+
+    .ayah-text {
+      font-family: var(--font-quran);
+      font-size: clamp(1.15rem, 1.8vw, 1.48rem);
+      color: #fdf5dc;
+      line-height: 1.7;
+    }
+
+    .ayah-ref {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: rgba(232, 195, 107, 0.14);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.92fr);
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .split-grid.reverse {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+    }
+
+    /* 3D Interactive Stage */
+    .stage-3d {
+      position: relative;
+      min-height: 460px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(12, 22, 36, 0.92), rgba(3, 5, 10, 0.98));
+      border: 1px solid rgba(232, 195, 107, 0.24);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(20, 184, 166, 0.08);
+      cursor: grab;
+      user-select: none;
+    }
+
+    .stage-3d:active { cursor: grabbing; }
+
+    .stage-3d canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .stage-hud-top {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      left: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(5, 9, 18, 0.78);
+      border: 1px solid rgba(232, 195, 107, 0.28);
+      backdrop-filter: blur(10px);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      pointer-events: auto;
+    }
+
+    .stage-pill .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      box-shadow: 0 0 10px #2dd4bf;
+    }
+
+    .stage-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .expand-3d-btn {
+      pointer-events: auto;
+      background: rgba(7, 12, 22, 0.84);
+      border: 1px solid rgba(232, 195, 107, 0.45);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: var(--font-ar);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .expand-3d-btn:hover, .expand-3d-btn.active {
+      background: rgba(232, 195, 107, 0.25);
+      border-color: var(--accent-gold);
+      transform: scale(1.04);
+    }
+
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      left: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .drag-hint {
+      font-size: 0.75rem;
+      color: rgba(245, 240, 228, 0.74);
+      background: rgba(5, 9, 18, 0.72);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 195, 107, 0.16);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Glass Panels with Subtle Islamic Corner Accents */
+    .glass-panel {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .glass-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 24px;
+      left: 24px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), var(--accent-emerald), transparent);
+      opacity: 0.65;
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(232, 195, 107, 0.38);
+    }
+
+    /* 3D Tiltable Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(232, 195, 107, 0.14);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      transition: transform 0.25s ease, border-color 0.3s ease, background 0.3s ease;
+      transform-style: preserve-3d;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-glow);
+      background: rgba(232, 195, 107, 0.08);
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      direction: ltr;
+      justify-content: flex-end;
+    }
+
+    .stat-unit {
+      font-family: var(--font-ar);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .stat-label {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* Composition Bar */
+    .comp-bar-wrap { margin-top: 12px; }
+
+    .comp-bar {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 10px 0 12px;
+    }
+
+    .comp-seg-de { width: 68.3%; background: linear-gradient(90deg, #0f766e, #14b8a6); }
+    .comp-seg-dm { width: 26.8%; background: linear-gradient(90deg, #c59638, #f5d076); }
+    .comp-seg-om { width: 4.9%; background: #f97316; }
+
+    .comp-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .comp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+    .dot-swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* Stellar Evolution Timeline */
+    .timeline-track {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .stage-btn {
+      background: rgba(11, 16, 28, 0.82);
+      border: 1px solid rgba(232, 195, 107, 0.16);
+      border-radius: var(--radius-md);
+      padding: 13px 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-ar);
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-cinematic);
+    }
+
+    .stage-btn:hover {
+      border-color: rgba(232, 195, 107, 0.55);
+      color: #fff;
+      transform: translateY(-3px);
+    }
+
+    .stage-btn.active {
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.32), rgba(232, 195, 107, 0.18));
+      border-color: var(--accent-gold);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(232, 195, 107, 0.22);
+    }
+
+    .stage-step-num {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      color: var(--accent-gold);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .stage-btn-title { font-size: 0.94rem; font-weight: 800; display: block; }
+
+    .star-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(232, 195, 107, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .metric-box-label { font-size: 0.78rem; color: var(--text-muted); }
+    .metric-box-val { font-size: 0.98rem; font-weight: 800; color: var(--accent-gold); margin-top: 2px; }
+
+    /* Black Hole Stage */
+    #black-holes .stage-3d {
+      min-height: 540px;
+      box-shadow: 0 28px 90px rgba(232, 195, 107, 0.15), inset 0 0 80px rgba(249, 115, 22, 0.08);
+    }
+
+    .preset-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(232, 195, 107, 0.18);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-family: var(--font-ar);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.35), rgba(232, 195, 107, 0.22));
+      border-color: var(--accent-gold);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(232, 195, 107, 0.22);
+    }
+
+    .control-slider-group { margin-bottom: 14px; }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent-gold); cursor: pointer; }
+
+    .hotspot-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 12px;
+    }
+
+    .hotspot-tab {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 195, 107, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-family: var(--font-ar);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .hotspot-tab.active {
+      background: rgba(232, 195, 107, 0.22);
+      border-color: var(--accent-gold);
+      color: #fff;
+    }
+
+    .hotspot-desc {
+      background: rgba(15, 118, 110, 0.12);
+      border-right: 3px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.85;
+    }
+
+    /* Exoplanets */
+    .planet-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .planet-card-btn {
+      background: rgba(11, 16, 28, 0.82);
+      border: 1px solid rgba(232, 195, 107, 0.16);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      text-align: right;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-family: var(--font-ar);
+      transition: all 0.3s var(--ease-cinematic);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .planet-card-btn:hover { border-color: rgba(232, 195, 107, 0.52); transform: translateY(-3px); }
+
+    .planet-card-btn.active {
+      border-color: var(--accent-gold);
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.28), rgba(232, 195, 107, 0.16));
+      box-shadow: 0 10px 28px rgba(20, 184, 166, 0.18);
+    }
+
+    .planet-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset -6px -6px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .orbit-box {
+      margin-top: 16px;
+      background: rgba(4, 8, 16, 0.78);
+      border: 1px solid rgba(232, 195, 107, 0.14);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    #orbit-canvas { width: 100%; height: 175px; display: block; border-radius: 10px; }
+
+    /* Chapter 05 — Mysteries */
+    .mystery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .mystery-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(232, 195, 107, 0.15);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.35s var(--ease-cinematic);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform-style: preserve-3d;
+    }
+
+    .mystery-card:hover, .mystery-card.active {
+      border-color: var(--accent-gold);
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 14px 36px rgba(20, 184, 166, 0.18);
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .science-badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-fact {
+      background: rgba(20, 184, 166, 0.16);
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.4);
+    }
+
+    .badge-hypothesis {
+      background: rgba(232, 195, 107, 0.14);
+      color: var(--accent-gold);
+      border: 1px solid rgba(232, 195, 107, 0.4);
+    }
+
+    .mystery-card h3 { font-size: 1.12rem; font-weight: 800; color: #fff; }
+    .mystery-card p { font-size: 0.89rem; color: var(--text-secondary); line-height: 1.8; }
+
+    /* Chapter 06 — Final Message */
+    #finale {
+      text-align: center;
+      align-items: center;
+      min-height: 92vh;
+      padding-bottom: 110px;
+    }
+
+    .finale-stage {
+      width: 100%;
+      max-width: 1100px;
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 52px 28px;
+      position: relative;
+    }
+
+    .finale-overlay-text {
+      position: relative;
+      z-index: 6;
+      pointer-events: none;
+      max-width: 840px;
+    }
+
+    .finale-ayah {
+      font-family: var(--font-quran);
+      font-size: clamp(1.55rem, 3.3vw, 2.65rem);
+      font-weight: 700;
+      line-height: 1.65;
+      color: #fffdf5;
+      text-shadow: 0 0 38px rgba(232, 195, 107, 0.55);
+      margin-bottom: 14px;
+    }
+
+    .finale-sub {
+      font-size: clamp(1rem, 1.55vw, 1.24rem);
+      color: var(--accent-gold);
+      margin-bottom: 28px;
+      line-height: 1.85;
+    }
+
+    .finale-actions {
+      position: relative;
+      z-index: 7;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Fullscreen 3D Inspector Modal */
+    #inspector-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(3, 6, 12, 0.96);
+      backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.35s var(--ease-cinematic);
+    }
+
+    #inspector-modal.open { opacity: 1; visibility: visible; }
+
+    .inspector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(232, 195, 107, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .inspector-title { font-size: 1.1rem; font-weight: 800; color: var(--accent-gold); }
+
+    .inspector-canvas-host {
+      flex: 1;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(232, 195, 107, 0.35);
+      background: #020408;
+      cursor: grab;
+    }
+
+    .inspector-canvas-host canvas { width: 100% !important; height: 100% !important; display: block; }
+
+    /* Back to Top */
+    #back-to-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 95;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 195, 107, 0.55);
+      background: rgba(8, 14, 24, 0.88);
+      color: var(--accent-gold);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px);
+      transition: all 0.35s var(--ease-cinematic);
+    }
+
+    #back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+
+    #back-to-top:hover {
+      background: linear-gradient(135deg, var(--accent-emerald-dark), var(--accent-gold-deep));
+      color: #fff;
+      transform: translateY(-4px);
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      filter: blur(5px);
+      transition: opacity 0.9s var(--ease-cinematic), transform 0.9s var(--ease-cinematic), filter 0.9s var(--ease-cinematic);
+    }
+
+    .reveal.in-view { opacity: 1; transform: translateY(0); filter: blur(0); }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid rgba(232, 195, 107, 0.16);
+      padding: 26px 6vw;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      background: rgba(4, 7, 14, 0.9);
+    }
+
+    @media (max-width: 1080px) {
+      .nav-links { display: none; }
+      .hamburger-btn { display: inline-flex; }
+      .split-grid, .split-grid.reverse { grid-template-columns: 1fr; }
+      .timeline-track { grid-template-columns: repeat(2, 1fr); }
+      .planet-selector { grid-template-columns: repeat(2, 1fr); }
+      .chapter-rail { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      section.chapter-section { padding: 90px 4.5vw 70px; }
+      .navbar { padding: 11px 16px; }
+      .stats-grid, .mystery-grid, .planet-selector, .timeline-track { grid-template-columns: 1fr; }
+      .stage-3d { min-height: 360px; }
+      #black-holes .stage-3d { min-height: 410px; }
+      .icon-btn .btn-label { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      .loader-svg-outer, .loader-svg-inner, .brand-emblem, .hero-pulse, .scroll-mouse::after { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Preloader with Islamic Star Filigree -->
+  <div id="preloader" role="status" aria-live="polite">
+    <div class="loader-star-wrap">
+      <svg class="loader-svg-outer" viewBox="0 0 100 100" fill="none" stroke="#e8c36b" stroke-width="1.3">
+        <rect x="20" y="20" width="60" height="60" />
+        <rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)" />
+        <circle cx="50" cy="50" r="46" stroke-dasharray="4 4" stroke="#14b8a6" />
+      </svg>
+      <svg class="loader-svg-inner" viewBox="0 0 100 100" fill="none" stroke="#14b8a6" stroke-width="1.4">
+        <polygon points="50,8 61,39 92,50 61,61 50,92 39,61 8,50 39,39" />
+      </svg>
+    </div>
+    <div class="loader-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+    <div class="loader-status" id="loader-status">جارٍ تهيئة الأسطرلاب الكوني والمشاهد ثلاثية الأبعاد...</div>
+  </div>
+
+  <!-- Global 3D Starfield + Rotating 3D Golden Islamic Astrolabe -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="islamic-lattice-overlay" aria-hidden="true"></div>
+  <div class="cosmic-vignette" aria-hidden="true"></div>
+  <div id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- Top Scroll Progress -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-fill" id="scroll-progress"></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="navbar" id="navbar">
+    <a href="#hero" class="brand">
+      <span class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="32" height="32" fill="none" stroke="#e8c36b" stroke-width="1.4">
+          <rect x="9" y="9" width="22" height="22" />
+          <rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)" />
+          <circle cx="20" cy="20" r="4" fill="#14b8a6" stroke="none" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-ar">آفاق الملكوت</span>
+        <span class="brand-en">BEYOND THE KNOWN</span>
+      </span>
+    </a>
+
+    <nav aria-label="التنقل بين الفصول">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#cosmos" data-section="cosmos">٠١ اتساع السماء</a></li>
+        <li><a href="#stars" data-section="stars">٠٢ النجوم</a></li>
+        <li><a href="#black-holes" data-section="black-holes">٠٣ الثقوب السوداء</a></li>
+        <li><a href="#exoplanets" data-section="exoplanets">٠٤ عوالم بعيدة</a></li>
+        <li><a href="#unknown" data-section="unknown">٠٥ أسرار الملكوت</a></li>
+        <li><a href="#finale" data-section="finale">٠٦ الختام</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="icon-btn" id="audio-toggle" aria-pressed="false" title="تشغيل أو إيقاف الصوت الفضائي الهادئ">
+        <span class="sound-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="btn-label" id="audio-label">الصوت: متوقف</span>
+      </button>
+      <button type="button" class="icon-btn hamburger-btn" id="mobile-menu-btn" aria-label="فتح القائمة">☰</button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <button type="button" class="mobile-close" id="mobile-close-btn" aria-label="إغلاق القائمة">✕</button>
+    <a href="#hero" class="mobile-link">البداية — آفاق الملكوت</a>
+    <a href="#cosmos" class="mobile-link">٠١ — اتساع السماء والكون المنظور</a>
+    <a href="#stars" class="mobile-link">٠٢ — النجوم ومراحلها</a>
+    <a href="#black-holes" class="mobile-link">٠٣ — الثقوب السوداء</a>
+    <a href="#exoplanets" class="mobile-link">٠٤ — عوالم بعيدة في أفلاكها</a>
+    <a href="#unknown" class="mobile-link">٠٥ — أسرار الملكوت</a>
+    <a href="#finale" class="mobile-link">٠٦ — آية الختام</a>
+  </div>
+
+  <!-- Side Diamond Chapter Rail -->
+  <aside class="chapter-rail" aria-label="مؤشر الفصول">
+    <button type="button" class="rail-dot active" data-target="hero" aria-label="البداية"><span class="rail-tooltip">البداية</span></button>
+    <button type="button" class="rail-dot" data-target="cosmos" aria-label="الفصل الأول"><span class="rail-tooltip">٠١ اتساع السماء</span></button>
+    <button type="button" class="rail-dot" data-target="stars" aria-label="الفصل الثاني"><span class="rail-tooltip">٠٢ النجوم</span></button>
+    <button type="button" class="rail-dot" data-target="black-holes" aria-label="الفصل الثالث"><span class="rail-tooltip">٠٣ الثقوب السوداء</span></button>
+    <button type="button" class="rail-dot" data-target="exoplanets" aria-label="الفصل الرابع"><span class="rail-tooltip">٠٤ عوالم بعيدة</span></button>
+    <button type="button" class="rail-dot" data-target="unknown" aria-label="الفصل الخامس"><span class="rail-tooltip">٠٥ أسرار الملكوت</span></button>
+    <button type="button" class="rail-dot" data-target="finale" aria-label="الفصل السادس"><span class="rail-tooltip">٠٦ الختام</span></button>
+  </aside>
+
+  <main>
+    <!-- OPENING EXPERIENCE -->
+    <section id="hero" class="chapter-section">
+      <div class="hero-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+      <div class="hero-eyebrow">
+        <span class="hero-pulse"></span>
+        <span>رحلة تأمل فلكية ثلاثية الأبعاد في بديع صنع الله</span>
+      </div>
+      <h1 class="hero-title-ar">آفاق الملكوت — ما وراء المجهول</h1>
+      <div class="hero-title-en">BEYOND THE KNOWN</div>
+      <p class="hero-intro">
+        استكشف عظمة السماء وأسرار الكون في تجربة بصرية ثلاثية الأبعاد حيّة؛ من المجرات الحلزونية المتسعة
+        والنجوم المسخّرات بأمر الله، إلى الثقوب السوداء المهيبة والكواكب السابحة في أفلاكها. كل جرم أمامك
+        مجسم ثلاثي الأبعاد متحرك يتفاعل معك بالزمن الحقيقي.
+      </p>
+      <button type="button" class="cta-magnetic" id="enter-btn">
+        <span>ابدأ رحلة التأمل</span>
+        <span style="font-size: 1.15rem;">✦</span>
+      </button>
+
+      <div class="hero-scroll-hint">
+        <div class="scroll-mouse"></div>
+        <span>مرر للأسفل لاستكشاف فصول الكون</span>
+      </div>
+    </section>
+
+    <!-- CHAPTER 01 — THE COSMOS -->
+    <section id="cosmos" class="chapter-section">
+      <div class="chapter-header reveal">
+        <div class="islamic-ornament">
+          <span class="chapter-badge">CHAPTER 01 — الفصل الأول</span>
+          <span class="ornament-line"></span>
+        </div>
+        <h2 class="chapter-title">الكون المنظور: سعةٌ تشهد بعظمة الخالق</h2>
+        <p class="chapter-lead">
+          يتسع هذا الكون البديع الذي أبدعه الله وأحكم سننه منذ نحو 13.8 مليار سنة وفق التقديرات الفلكية،
+          ولا ندرك من عظمته إلا الجزء الذي وصلنا ضوؤه حتى اليوم. أمامك مجرة حلزونية ثلاثية الأبعاد تضم
+          عشرات الآلاف من النجوم المتحركة؛ يمكنك تغيير زاوية الكاميرا أو تدويرها بحرية.
+        </p>
+        <div class="ayah-banner">
+          <span class="ayah-text">﴿وَالسَّمَاءَ بَنَيْنَاهَا بِأَيْدٍ وَإِنَّا لَمُوسِعُونَ﴾</span>
+          <span class="ayah-ref">سورة الذاريات: ٤٧</span>
+        </div>
+      </div>
+
+      <div class="split-grid reveal">
+        <div class="stage-3d" id="stage-galaxy" data-scene-title="المجرة الحلزونية ثلاثية الأبعاد">
+          <div class="stage-hud-top">
+            <span class="stage-pill"><span class="live-dot"></span> مجرة حلزونية 3D حية</span>
+            <div class="stage-controls-row">
+              <button type="button" class="expand-3d-btn active" data-galaxy-cam="angle">منظور مائل</button>
+              <button type="button" class="expand-3d-btn" data-galaxy-cam="top">علوي</button>
+              <button type="button" class="expand-3d-btn" data-galaxy-cam="fly">تحليق</button>
+              <button type="button" class="expand-3d-btn" data-expand="galaxy">⛶ ملء الشاشة</button>
+            </div>
+          </div>
+          <canvas id="canvas-galaxy"></canvas>
+          <div class="stage-hud-bottom">
+            <span class="drag-hint">اسحب بالماوس أو اللمس لتدوير المجرة 360°</span>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="stats-grid">
+            <div class="stat-card tilt-card">
+              <div class="stat-value"><span class="counter" data-target="13.8" data-decimals="1">0</span><span class="stat-unit">مليار سنة</span></div>
+              <div class="stat-label">العمر المقدر للكون وفق الأرصاد</div>
+            </div>
+            <div class="stat-card tilt-card">
+              <div class="stat-value"><span class="counter" data-target="93" data-decimals="0">0</span><span class="stat-unit">مليار س.ض</span></div>
+              <div class="stat-label">قطر الكون المنظور حالياً</div>
+            </div>
+            <div class="stat-card tilt-card">
+              <div class="stat-value"><span class="counter" data-target="2" data-decimals="0">0</span><span class="stat-unit">تريليون</span></div>
+              <div class="stat-label">التقدير الأقصى لعدد المجرات (هابل)</div>
+            </div>
+            <div class="stat-card tilt-card">
+              <div class="stat-value"><span class="counter" data-target="2.73" data-decimals="2">0</span><span class="stat-unit">كلفن</span></div>
+              <div class="stat-label">متوسط حرارة الخلفية الكونية</div>
+            </div>
+          </div>
+
+          <div class="comp-bar-wrap">
+            <div style="font-weight: 800; font-size: 0.96rem; color: #fff;">توزيع مكونات الكون وفق القياسات الفلكية</div>
+            <div class="comp-bar" role="img" aria-label="68.3% طاقة مظلمة، 26.8% مادة مظلمة، 4.9% مادة عادية">
+              <div class="comp-seg-de" title="الطاقة المظلمة 68.3%"></div>
+              <div class="comp-seg-dm" title="المادة المظلمة 26.8%"></div>
+              <div class="comp-seg-om" title="المادة العادية 4.9%"></div>
+            </div>
+            <div class="comp-legend">
+              <span><i class="dot-swatch" style="background:#14b8a6"></i> طاقة مظلمة 68.3%</span>
+              <span><i class="dot-swatch" style="background:#e8c36b"></i> مادة مظلمة 26.8%</span>
+              <span><i class="dot-swatch" style="background:#f97316"></i> مادة عادية مرئية 4.9%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 02 — THE STARS -->
+    <section id="stars" class="chapter-section">
+      <div class="chapter-header reveal">
+        <div class="islamic-ornament">
+          <span class="chapter-badge">CHAPTER 02 — الفصل الثاني</span>
+          <span class="ornament-line"></span>
+        </div>
+        <h2 class="chapter-title">النجوم: آيات النور والاتزان في السماء</h2>
+        <p class="chapter-lead">
+          تتشكل النجوم في أعماق السدم وفق سنن كونية محكمة، وتستقر مليارات السنين في توازن دقيق بين
+          الجاذبية وطاقة الاندماج النووي، ثم تمر بمراحل مهيبة تنتهي بانفجار مستعر أعظم أو نجم نيوتروني نابض.
+          اختر أي مرحلة أو فعّل الجولة التلقائية لمشاهدة التحول ثلاثي الأبعاد.
+        </p>
+        <div class="ayah-banner">
+          <span class="ayah-text">﴿وَسَخَّرَ لَكُمُ اللَّيْلَ وَالنَّهَارَ وَالشَّمْسَ وَالْقَمَرَ وَالنُّجُومُ مُسَخَّرَاتٌ بِأَمْرِهِ﴾</span>
+          <span class="ayah-ref">سورة النحل: ١٢</span>
+        </div>
+      </div>
+
+      <div class="timeline-track reveal" id="star-timeline" role="tablist" aria-label="مراحل النجوم">
+        <button type="button" class="stage-btn active" data-stage="protostar" role="tab" aria-selected="true">
+          <span class="stage-step-num">STAGE 01</span>
+          <span class="stage-btn-title">السديم والنجم الأولي</span>
+        </button>
+        <button type="button" class="stage-btn" data-stage="main_sequence" role="tab" aria-selected="false">
+          <span class="stage-step-num">STAGE 02</span>
+          <span class="stage-btn-title">نجم النسق الأساسي</span>
+        </button>
+        <button type="button" class="stage-btn" data-stage="red_giant" role="tab" aria-selected="false">
+          <span class="stage-step-num">STAGE 03</span>
+          <span class="stage-btn-title">العملاق الأحمر</span>
+        </button>
+        <button type="button" class="stage-btn" data-stage="supernova" role="tab" aria-selected="false">
+          <span class="stage-step-num">STAGE 04</span>
+          <span class="stage-btn-title">المستعر الأعظم</span>
+        </button>
+        <button type="button" class="stage-btn" data-stage="neutron_star" role="tab" aria-selected="false">
+          <span class="stage-step-num">STAGE 05</span>
+          <span class="stage-btn-title">النجم النيوتروني النابض</span>
+        </button>
+      </div>
+
+      <div class="split-grid reverse reveal">
+        <div class="glass-panel" id="star-info-panel">
+          <span class="stage-pill" id="star-tag" style="margin-bottom: 14px;">المرحلة الأولى — التشكّل</span>
+          <h3 id="star-name" style="font-size: 1.65rem; font-weight: 900; margin-bottom: 12px; color: #fff;">السديم والنجم الأولي (Protostar)</h3>
+          <p id="star-desc" style="color: var(--text-secondary); line-height: 1.9; font-size: 0.96rem;">
+            تبدأ نشأة النجم داخل سحابة جزيئية ضخمة من الهيدروجين والغبار الكوني. ومع تجمّع الغاز بفعل
+            الجاذبية نحو المركز ترتفع حرارته وضغطه لملايين الدرجات حتى يبدأ الاندماج النووي بتقدير دقيق.
+          </p>
+          <div class="star-metrics">
+            <div class="metric-box">
+              <div class="metric-box-label">الحرارة السطحية التقريبية</div>
+              <div class="metric-box-val" id="star-temp">2,000 — 3,500 كلفن</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-label">الظاهرة الفيزيائية الرئيسية</div>
+              <div class="metric-box-val" id="star-mech">التجمّع الجاذبي للغاز</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-label">المدة الزمنية للمرحلة</div>
+              <div class="metric-box-val" id="star-life">100 ألف — 10 ملايين سنة</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-label">الأثر الكوني</div>
+              <div class="metric-box-val" id="star-output">نواة نجمية وقرص كوكبي</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-3d" id="stage-star" data-scene-title="محاكاة مراحل النجوم ثلاثية الأبعاد">
+          <div class="stage-hud-top">
+            <span class="stage-pill"><span class="live-dot"></span> بلازما نجمية 3D وأقواس مغناطيسية</span>
+            <div class="stage-controls-row">
+              <button type="button" class="expand-3d-btn" id="star-tour-btn">▶ جولة تلقائية</button>
+              <button type="button" class="expand-3d-btn" data-expand="star">⛶ ملء الشاشة</button>
+            </div>
+          </div>
+          <canvas id="canvas-star"></canvas>
+          <div class="stage-hud-bottom">
+            <span class="drag-hint">اسحب لتفحص سطح البلازما والأقواس المتوهجة 360°</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 03 — BLACK HOLES -->
+    <section id="black-holes" class="chapter-section">
+      <div class="chapter-header reveal">
+        <div class="islamic-ornament">
+          <span class="chapter-badge">CHAPTER 03 — الفصل الثالث</span>
+          <span class="ornament-line"></span>
+        </div>
+        <h2 class="chapter-title">الثقوب السوداء: آية الجاذبية الفائقة وانحناء الضوء</h2>
+        <p class="chapter-lead">
+          مناطق بالغة الكثافة في السماء أودع الله فيها جاذبية هائلة لا يفلت من أفق حدثها حتى الضوء،
+          فتنحني الأشعة حولها وتتشكل أقراص متوهجة من البلازما. استكشف المحاكاة ثلاثية الأبعاد مع شبكة
+          انحناء الزمكان الجاذبي، وتحكم في دوران الثقب الأسود وتوهجه مباشرة.
+        </p>
+      </div>
+
+      <div class="split-grid reveal">
+        <div class="stage-3d" id="stage-blackhole" data-scene-title="محاكاة الثقب الأسود وانحناء الزمكان 3D">
+          <div class="stage-hud-top">
+            <span class="stage-pill" id="bh-live-label"><span class="live-dot"></span> M87* — ثقب أسود فائق الكتلة</span>
+            <div class="stage-controls-row">
+              <button type="button" class="expand-3d-btn active" id="bh-grid-toggle">شبكة الجاذبية</button>
+              <button type="button" class="expand-3d-btn" id="bh-autofly-btn">تحليق مداري</button>
+              <button type="button" class="expand-3d-btn" data-expand="blackhole">⛶ ملء الشاشة</button>
+            </div>
+          </div>
+          <canvas id="canvas-blackhole"></canvas>
+          <div class="stage-hud-bottom">
+            <span class="drag-hint">اسحب لتغيير زاوية النظر حول قرص التراكم وحلقة الفوتونات</span>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="preset-switch" role="group" aria-label="اختيار الثقب الأسود">
+            <button type="button" class="preset-btn active" data-bh="m87">M87* (قلب مجرة مسييه 87)</button>
+            <button type="button" class="preset-btn" data-bh="sgra">الرامي أ* (قلب مجرتنا)</button>
+          </div>
+
+          <div class="star-metrics" style="margin-top: 0; margin-bottom: 16px;">
+            <div class="metric-box">
+              <div class="metric-box-label">الكتلة المقاسة (تلسكوب أفق الحدث)</div>
+              <div class="metric-box-val" id="bh-mass">6.5 مليار كتلة شمسية</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-label">المسافة عن الأرض</div>
+              <div class="metric-box-val" id="bh-dist">55 مليون سنة ضوئية</div>
+            </div>
+          </div>
+
+          <div class="control-slider-group">
+            <div class="slider-header">
+              <span>سرعة دوران قرص التراكم (Spin)</span>
+              <span id="spin-val" style="color: var(--accent-gold); font-weight: 700;">0.75x</span>
+            </div>
+            <input type="range" id="bh-spin-slider" min="0.15" max="2.2" step="0.05" value="0.75" />
+          </div>
+
+          <div class="control-slider-group">
+            <div class="slider-header">
+              <span>توهج قرص التراكم والعدسة الجاذبية</span>
+              <span id="intensity-val" style="color: var(--accent-gold); font-weight: 700;">120%</span>
+            </div>
+            <input type="range" id="bh-intensity-slider" min="0.5" max="1.8" step="0.05" value="1.2" />
+          </div>
+
+          <div style="font-size: 0.88rem; font-weight: 800; color: #fff; margin-top: 6px;">البنية العلمية للثقب الأسود:</div>
+          <div class="hotspot-tabs" id="bh-hotspots">
+            <button type="button" class="hotspot-tab active" data-hotspot="horizon">أفق الحدث</button>
+            <button type="button" class="hotspot-tab" data-hotspot="photon">حلقة الفوتونات</button>
+            <button type="button" class="hotspot-tab" data-hotspot="accretion">قرص التراكم</button>
+            <button type="button" class="hotspot-tab" data-hotspot="lensing">العدسة الجاذبية</button>
+          </div>
+          <div class="hotspot-desc" id="bh-hotspot-text">
+            <strong>أفق الحدث (Event Horizon):</strong> الحد الذي تتساوى عنده سرعة الإفلات مع سرعة الضوء؛ فأي مادة أو إشعاع يتجاوز هذا الحد لا يمكنه العودة للخارج.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 04 — DISTANT WORLDS -->
+    <section id="exoplanets" class="chapter-section">
+      <div class="chapter-header reveal">
+        <div class="islamic-ornament">
+          <span class="chapter-badge">CHAPTER 04 — الفصل الرابع</span>
+          <span class="ornament-line"></span>
+        </div>
+        <h2 class="chapter-title">عوالم بعيدة: كواكب تسبح في أفلاكها بدقة عجيبة</h2>
+        <p class="chapter-lead">
+          رصدت التلسكوبات الحديثة آلاف الكواكب التي تدور حول نجوم بعيدة في نظام مداري مدهش؛ منها
+          الصخري ومنها العملاق الغازي. اختر كوكباً لتتأمل مجسمه ثلاثي الأبعاد مع سحبه وغلافه الجوي وحلقاته
+          وقمره المداري.
+        </p>
+        <div class="ayah-banner">
+          <span class="ayah-text">﴿لَا الشَّمْسُ يَنْبَغِي لَهَا أَنْ تُدْرِكَ الْقَمَرَ وَلَا اللَّيْلُ سَابِقُ النَّهَارِ وَكُلٌّ فِي فَلَكٍ يَسْبَحُونَ﴾</span>
+          <span class="ayah-ref">سورة يس: ٤٠</span>
+        </div>
+      </div>
+
+      <div class="planet-selector reveal" id="planet-selector">
+        <button type="button" class="planet-card-btn active" data-planet="trappist1e">
+          <span class="planet-swatch" style="background: radial-gradient(circle at 30% 30%, #7ad7f0, #23587a, #0e1e2b);"></span>
+          <div>
+            <div style="font-weight: 800; font-size: 0.96rem;">TRAPPIST-1e</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">كوكب صخري معتدل المدار</div>
+          </div>
+        </button>
+        <button type="button" class="planet-card-btn" data-planet="kepler186f">
+          <span class="planet-swatch" style="background: radial-gradient(circle at 30% 30%, #e69d67, #9c4a35, #2b1512);"></span>
+          <div>
+            <div style="font-weight: 800; font-size: 0.96rem;">Kepler-186f</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">أرض فائقة باردة</div>
+          </div>
+        </button>
+        <button type="button" class="planet-card-btn" data-planet="proximab">
+          <span class="planet-swatch" style="background: radial-gradient(circle at 30% 30%, #ff8f5c, #8c2d19, #240c0a);"></span>
+          <div>
+            <div style="font-weight: 800; font-size: 0.96rem;">Proxima b</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">أقرب كوكب خارجي للأرض</div>
+          </div>
+        </button>
+        <button type="button" class="planet-card-btn" data-planet="hd189733b">
+          <span class="planet-swatch" style="background: radial-gradient(circle at 30% 30%, #4da6ff, #113b8c, #071236);"></span>
+          <div>
+            <div style="font-weight: 800; font-size: 0.96rem;">HD 189733 b</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">عملاق غازي أزرق بحلقات</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="split-grid reveal">
+        <div class="stage-3d" id="stage-exoplanet" data-scene-title="استكشاف الكواكب الخارجية ثلاثي الأبعاد">
+          <div class="stage-hud-top">
+            <span class="stage-pill" id="planet-live-pill"><span class="live-dot"></span> TRAPPIST-1e — مجسم كوكبي حي</span>
+            <button type="button" class="expand-3d-btn" data-expand="exoplanet">⛶ ملء الشاشة</button>
+          </div>
+          <canvas id="canvas-exoplanet"></canvas>
+          <div class="stage-hud-bottom">
+            <span class="drag-hint">اسحب لتدوير الكوكب وملاحظة السحب والغلاف الجوي</span>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <h3 id="planet-title" style="font-size: 1.65rem; font-weight: 900; color: #fff; margin-bottom: 8px;">TRAPPIST-1e</h3>
+          <p id="planet-desc" style="font-size: 0.94rem; color: var(--text-secondary); line-height: 1.85; margin-bottom: 16px;">
+            كوكب صخري بحجم مقارب للأرض يدور داخل النطاق المعتدل حول النجم القزم الأحمر TRAPPIST-1 في كوكبة الدلو، ويرصده تلسكوب جيمس ويب لدراسة إمكانية وجود غلاف جوي حوله.
+          </p>
+
+          <div class="star-metrics" style="margin-top: 0;">
+            <div class="metric-box">
+              <div class="metric-box-label">المسافة عن الأرض</div>
+              <div class="metric-box-val" id="planet-dist">40.7 سنة ضوئية</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-label">الفترة المدارية (السنة)</div>
+              <div class="metric-box-val" id="planet-period">6.1 أيام أرضية</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-label">نصف القطر</div>
+              <div class="metric-box-val" id="planet-radius">0.92 × نصف قطر الأرض</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-box-label">سنة الاكتشاف</div>
+              <div class="metric-box-val" id="planet-year">2017 (سبيتزر وترابيست)</div>
+            </div>
+          </div>
+
+          <div class="orbit-box">
+            <div class="slider-header" style="margin-bottom: 8px;">
+              <span style="font-weight: 700; color: #fff;">المخطط المداري المتحرك</span>
+              <span style="font-size: 0.78rem; color: var(--accent-gold);">السرعة: <strong id="orbit-speed-val">1.0x</strong></span>
+            </div>
+            <canvas id="orbit-canvas" aria-label="رسم مداري متحرك للكوكب حول نجمه"></canvas>
+            <input type="range" id="orbit-speed-slider" min="0.2" max="3.0" step="0.1" value="1.0" style="margin-top: 8px;" aria-label="سرعة المحاكاة المدارية" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 05 — THE UNKNOWN -->
+    <section id="unknown" class="chapter-section">
+      <div class="chapter-header reveal">
+        <div class="islamic-ornament">
+          <span class="chapter-badge">CHAPTER 05 — الفصل الخامس</span>
+          <span class="ornament-line"></span>
+        </div>
+        <h2 class="chapter-title">أسرار الملكوت: حدود العلم البشري أمام سعة الكون</h2>
+        <p class="chapter-lead">
+          مهما بلغت أدوات الرصد العلمي من دقة، يبقى ما نجهله من أسرار السماء أوسع بكثير مما نعلمه.
+          نميّز هنا بدقة بين الحقائق التي أثبتتها الأرصاد وبين الأسئلة العلمية التي لا تزال مفتوحة
+          تشهد بسعة علم الله وحكمته.
+        </p>
+      </div>
+
+      <div class="split-grid reverse reveal">
+        <div class="mystery-grid" id="mystery-cards">
+          <article class="mystery-card tilt-card active" data-mystery="0" tabindex="0">
+            <div class="badge-row">
+              <span class="science-badge badge-fact">مثبت جاذبياً: 26.8% من الكون</span>
+              <span class="science-badge badge-hypothesis">طبيعتها: سؤال علمي مفتوح</span>
+            </div>
+            <h3>ما حقيقة المادة المظلمة؟</h3>
+            <p>
+              تؤكد حركة المجرات والعدسة الجاذبية وجود كتلة خفية لا تعكس الضوء ولا تمتصه، وتماسك المجرات مرتبط بها، لكن طبيعة جسيماتها لم تُكتشف بعد.
+            </p>
+          </article>
+
+          <article class="mystery-card tilt-card" data-mystery="1" tabindex="0">
+            <div class="badge-row">
+              <span class="science-badge badge-fact">مثبت رصدياً: 68.3% من الكون</span>
+              <span class="science-badge badge-hypothesis">آليتها: قيد البحث</span>
+            </div>
+            <h3>ما سر الطاقة المظلمة واتساع السماء؟</h3>
+            <p>
+              تشير الأرصاد إلى أن توسع السماء يتسارع بانتظام؛ ويسمي العلماء المسبب الفيزيائي المرصود «الطاقة المظلمة»، ولا تزال ماهيتها سراً كونياً عظيماً.
+            </p>
+          </article>
+
+          <article class="mystery-card tilt-card" data-mystery="2" tabindex="0">
+            <div class="badge-row">
+              <span class="science-badge badge-fact">مثبت: آلاف الكواكب المكتشفة</span>
+              <span class="science-badge badge-hypothesis">الحياة خارج الأرض: غير مثبتة علمياً</span>
+            </div>
+            <h3>هل توجد مخلوقات في عوالم أخرى؟</h3>
+            <p>
+              يظل ما في السماوات من مخلوقات وعوالم في علم الله وحده؛ وحتى اليوم لم يثبت الرصد الفلكي البشري وجود حياة بيولوجية على أي كوكب خارج الأرض.
+            </p>
+          </article>
+
+          <article class="mystery-card tilt-card" data-mystery="3" tabindex="0">
+            <div class="badge-row">
+              <span class="science-badge badge-fact">حد الرصد: نصف قطر 46.5 مليار س.ض</span>
+              <span class="science-badge badge-hypothesis">ما وراء الأفق: غيب كوني</span>
+            </div>
+            <h3>ماذا يمتد خلف حدود الكون المنظور؟</h3>
+            <p>
+              بسبب سرعة الضوء المحدودة لا تصل مراصدنا إلى ما خلف أفق الرصد، ليبقى ما وراء السماء الدنيا والكون المنظور شاهداً على سعة ملكوت الله وعجز الإدراك البشري عن الإحاطة به.
+            </p>
+          </article>
+        </div>
+
+        <div class="stage-3d" id="stage-unknown" data-scene-title="الشبكة الكونية ونبضات الضوء ثلاثية الأبعاد">
+          <div class="stage-hud-top">
+            <span class="stage-pill" id="unknown-live-pill"><span class="live-dot"></span> الشبكة الكونية — خيوط المادة المظلمة</span>
+            <button type="button" class="expand-3d-btn" data-expand="unknown">⛶ ملء الشاشة</button>
+          </div>
+          <canvas id="canvas-unknown"></canvas>
+          <div class="stage-hud-bottom">
+            <span class="drag-hint">اضغط على أي بطاقة أو اسحب لتدوير الشبكة الكونية 360°</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 06 — THE FINAL MESSAGE -->
+    <section id="finale" class="chapter-section">
+      <div class="islamic-ornament reveal" style="justify-content: center;">
+        <span class="ornament-line" style="background: linear-gradient(90deg, transparent, var(--accent-gold));"></span>
+        <span class="chapter-badge">CHAPTER 06 — رسالة الختام</span>
+        <span class="ornament-line"></span>
+      </div>
+
+      <div class="stage-3d finale-stage reveal" id="stage-finale" data-scene-title="القبة السماوية النورانية ثلاثية الأبعاد">
+        <canvas id="canvas-finale" style="position: absolute; inset: 0;"></canvas>
+        <div class="finale-overlay-text">
+          <p class="finale-ayah">
+            ﴿إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ وَاخْتِلَافِ اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ لِّأُولِي الْأَلْبَابِ﴾
+          </p>
+          <p class="finale-sub">
+            سورة آل عمران: ١٩٠ — كلما اتّسع علم الإنسان بأسرار الكون، ازداد يقيناً بعظمة الخالق وإتقان صنعه.
+            <br />
+            <span style="font-family: var(--font-quran); font-size: 1.3rem; color: #fdf5dc;">﴿سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنْفُسِهِمْ حَتَّى يَتَبَيَّنَ لَهُمْ أَنَّهُ الْحَقُّ﴾</span>
+          </p>
+        </div>
+        <div class="finale-actions">
+          <button type="button" class="cta-magnetic" id="restart-journey-btn" style="padding: 14px 30px; font-size: 0.98rem;">
+            ↑ العودة إلى بداية الرحلة
+          </button>
+          <button type="button" class="expand-3d-btn" data-expand="finale" style="padding: 14px 24px; font-size: 0.92rem;">
+            ⛶ تأمل القبة الكونية ثلاثية الأبعاد
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    آفاق الملكوت — ما وراء المجهول • تجربة فلكية إسلامية ثلاثية الأبعاد بصفحة HTML واحدة متكاملة •
+    القياسات الفلكية مستندة إلى أرصاد ناسا وتلسكوب أفق الحدث (EHT) وتلسكوب جيمس ويب.
+  </footer>
+
+  <!-- Fullscreen 3D Inspector Modal with Zoom Controls -->
+  <div id="inspector-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="inspector-title">
+    <div class="inspector-bar">
+      <div class="inspector-title" id="inspector-title">المعاينة ثلاثية الأبعاد بملء الشاشة</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="icon-btn" id="zoom-in-btn" title="تقريب الكاميرا">＋ تقريب</button>
+        <button type="button" class="icon-btn" id="zoom-out-btn" title="إبعاد الكاميرا">－ إبعاد</button>
+        <button type="button" class="icon-btn" id="close-inspector-btn">✕ إغلاق</button>
+      </div>
+    </div>
+    <div class="inspector-canvas-host" id="inspector-host"></div>
+  </div>
+
+  <!-- Back to Top -->
+  <button type="button" id="back-to-top" aria-label="العودة إلى الأعلى" title="العودة إلى الأعلى">↑</button>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasWebGL = (function () {
+      try {
+        const c = document.createElement('canvas');
+        return !!(window.THREE && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+      } catch (e) { return false; }
+    })();
+
+    /* ============================================================
+       1. PROCEDURAL TEXTURES & 3D ORBIT HELPERS
+    ============================================================ */
+    function createSoftParticleTexture(innerColor, midColor) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, innerColor || 'rgba(255,255,255,1)');
+      g.addColorStop(0.28, midColor || 'rgba(232,195,107,0.68)');
+      g.addColorStop(0.65, 'rgba(20,184,166,0.14)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function hash2(x, y, seed) {
+      const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+
+    function valueNoise(x, y, seed) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const fx = x - ix, fy = y - iy;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uy = fy * fy * (3 - 2 * fy);
+      const a = hash2(ix, iy, seed);
+      const b = hash2(ix + 1, iy, seed);
+      const c = hash2(ix, iy + 1, seed);
+      const d = hash2(ix + 1, iy + 1, seed);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+
+    function fbm(x, y, seed, octaves) {
+      let v = 0, amp = 0.5, freq = 1;
+      for (let i = 0; i < octaves; i++) {
+        v += amp * valueNoise(x * freq, y * freq, seed + i * 17);
+        freq *= 2.02;
+        amp *= 0.5;
+      }
+      return v;
+    }
+
+    function createPlanetTexture(preset) {
+      const w = 512, h = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(w, h);
+      const d = img.data;
+
+      for (let y = 0; y < h; y++) {
+        const v = y / h;
+        const lat = Math.abs(v - 0.5) * 2.0;
+        for (let x = 0; x < w; x++) {
+          const u = x / w;
+          const angle = u * Math.PI * 2;
+          const nx = Math.cos(angle) * 2.2 + 3.1;
+          const ny = Math.sin(angle) * 2.2 + v * 4.4;
+          const idx = (y * w + x) * 4;
+          let r = 0, g = 0, b = 0;
+
+          if (preset === 'trappist1e') {
+            const elev = fbm(nx * 1.4, ny * 1.4, 11, 5);
+            const polarIce = lat > 0.78 + (elev - 0.5) * 0.16;
+            if (polarIce) { r = 215; g = 232; b = 242; }
+            else if (elev < 0.49) {
+              const depth = elev / 0.49;
+              r = 12 + depth * 28; g = 45 + depth * 75; b = 82 + depth * 90;
+            } else {
+              const land = (elev - 0.49) / 0.51;
+              r = 72 + land * 112; g = 92 + land * 74; b = 68 + land * 44;
+            }
+          } else if (preset === 'kepler186f') {
+            const elev = fbm(nx * 1.6, ny * 1.5, 29, 5);
+            const frost = lat > 0.66 + (elev - 0.5) * 0.22;
+            if (frost) { r = 208; g = 220; b = 228; }
+            else if (elev < 0.44) { r = 25 + elev * 40; g = 50 + elev * 60; b = 68 + elev * 70; }
+            else {
+              const t = (elev - 0.44) / 0.56;
+              r = 152 + t * 72; g = 78 + t * 56; b = 46 + t * 34;
+            }
+          } else if (preset === 'proximab') {
+            const elev = fbm(nx * 1.8, ny * 1.8, 47, 5);
+            const ridge = Math.abs(fbm(nx * 3.1, ny * 3.1, 53, 4) - 0.5);
+            r = 126 + elev * 114 - ridge * 40;
+            g = 46 + elev * 68 - ridge * 20;
+            b = 26 + elev * 32;
+          } else {
+            const swirl = fbm(nx * 2.2, ny * 2.2, 71, 4);
+            const band = Math.sin(v * Math.PI * 10 + swirl * 4.5) * 0.5 + 0.5;
+            r = 18 + band * 48 + swirl * 28;
+            g = 68 + band * 105 + swirl * 42;
+            b = 162 + band * 86 + swirl * 24;
+          }
+
+          d[idx] = Math.max(0, Math.min(255, r));
+          d[idx + 1] = Math.max(0, Math.min(255, g));
+          d[idx + 2] = Math.max(0, Math.min(255, b));
+          d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createCloudTexture(seed) {
+      const w = 512, h = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(w, h);
+      const d = img.data;
+      for (let y = 0; y < h; y++) {
+        const v = y / h;
+        for (let x = 0; x < w; x++) {
+          const u = x / w;
+          const a = u * Math.PI * 2;
+          const n = fbm(Math.cos(a) * 2.6 + 5.0, Math.sin(a) * 2.6 + v * 5.2, seed, 4);
+          const alpha = n > 0.52 ? Math.min(220, (n - 0.52) * 580) : 0;
+          const idx = (y * w + x) * 4;
+          d[idx] = 242; d[idx + 1] = 246; d[idx + 2] = 255; d[idx + 3] = alpha;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function attachOrbitDrag(canvasEl, stateObj) {
+      let dragging = false, lx = 0, ly = 0;
+      const onDown = (e) => {
+        dragging = true;
+        const p = e.touches ? e.touches[0] : e;
+        lx = p.clientX; ly = p.clientY;
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const p = e.touches ? e.touches[0] : e;
+        const dx = p.clientX - lx;
+        const dy = p.clientY - ly;
+        lx = p.clientX; ly = p.clientY;
+        stateObj.targetRotY += dx * 0.0075;
+        stateObj.targetRotX = Math.max(-1.25, Math.min(1.25, stateObj.targetRotX + dy * 0.0065));
+      };
+      const onUp = () => { dragging = false; };
+      canvasEl.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvasEl.addEventListener('touchstart', onDown, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('touchend', onUp);
+    }
+
+    const sceneRegistry = {};
+
+    function resizeRendererToHost(entry) {
+      if (!entry || !entry.renderer || !entry.camera) return;
+      const host = entry.canvas.parentElement;
+      if (!host) return;
+      const w = Math.max(200, host.clientWidth);
+      const h = Math.max(200, host.clientHeight);
+      entry.renderer.setSize(w, h, false);
+      entry.camera.aspect = w / h;
+      entry.camera.updateProjectionMatrix();
+    }
+
+    /* ============================================================
+       2. GLOBAL 3D STARFIELD + 3D GOLDEN ISLAMIC ASTROLABE SPHERE
+    ============================================================ */
+    let warpSpeed = 0;
+    (function initGlobalStarfieldAndAstrolabe() {
+      const canvas = document.getElementById('bg-canvas');
+      if (!hasWebGL) return;
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1600);
+      camera.position.z = 260;
+
+      // Deep space stars
+      const starTex = createSoftParticleTexture('rgba(255,255,255,1)', 'rgba(232,195,107,0.58)');
+      const count = 3800;
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const palette = [
+        new THREE.Color('#ffffff'),
+        new THREE.Color('#f5d076'),
+        new THREE.Color('#5eead4'),
+        new THREE.Color('#bae6fd'),
+        new THREE.Color('#fb923c')
+      ];
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 1150;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 950;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 1150;
+        const c = palette[Math.floor(Math.random() * palette.length)];
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const stars = new THREE.Points(geo, new THREE.PointsMaterial({
+        size: 3.3,
+        map: starTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }));
+      scene.add(stars);
+
+      // 3D Golden Islamic Astrolabe / Celestial Armillary Sphere in Hero Background
+      const astrolabe = new THREE.Group();
+      astrolabe.position.set(0, 0, -45);
+      const goldMat = new THREE.MeshBasicMaterial({
+        color: 0xe8c36b,
+        transparent: true,
+        opacity: 0.24,
+        blending: THREE.AdditiveBlending
+      });
+      const emeraldMat = new THREE.MeshBasicMaterial({
+        color: 0x14b8a6,
+        transparent: true,
+        opacity: 0.22,
+        blending: THREE.AdditiveBlending
+      });
+
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(92, 0.55, 12, 100), goldMat);
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(76, 0.45, 12, 90), emeraldMat);
+      ring2.rotation.x = Math.PI / 3;
+      const ring3 = new THREE.Mesh(new THREE.TorusGeometry(60, 0.4, 12, 80), goldMat);
+      ring3.rotation.y = Math.PI / 2.4;
+
+      // 8-pointed geometric star wireframe inside the astrolabe
+      const oct1 = new THREE.Mesh(new THREE.OctahedronGeometry(42, 0), new THREE.MeshBasicMaterial({
+        color: 0xe8c36b, wireframe: true, transparent: true, opacity: 0.14
+      }));
+      const oct2 = new THREE.Mesh(new THREE.OctahedronGeometry(42, 0), new THREE.MeshBasicMaterial({
+        color: 0x14b8a6, wireframe: true, transparent: true, opacity: 0.14
+      }));
+      oct2.rotation.y = Math.PI / 4;
+      oct2.rotation.x = Math.PI / 4;
+
+      astrolabe.add(ring1, ring2, ring3, oct1, oct2);
+      scene.add(astrolabe);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+      window.addEventListener('resize', () => {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const speed = prefersReducedMotion ? 0.08 : (0.42 + warpSpeed * 20);
+        const arr = geo.attributes.position.array;
+        for (let i = 0; i < count; i++) {
+          arr[i * 3 + 2] += speed;
+          if (arr[i * 3 + 2] > 420) arr[i * 3 + 2] = -730;
+        }
+        geo.attributes.position.needsUpdate = true;
+        if (warpSpeed > 0.005) warpSpeed *= 0.935; else warpSpeed = 0;
+
+        const scrollFactor = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 1.1));
+        astrolabe.position.z = -45 - scrollFactor * 140;
+        if (!prefersReducedMotion) {
+          stars.rotation.z += 0.00028;
+          ring1.rotation.z += 0.0022;
+          ring2.rotation.y += 0.0032;
+          ring3.rotation.x += 0.0028;
+          oct1.rotation.y -= 0.0025;
+          oct2.rotation.z += 0.0025;
+        }
+
+        camera.position.x += (mouseX * 22 - camera.position.x) * 0.035;
+        camera.position.y += (-mouseY * 16 - camera.position.y) * 0.035;
+        camera.lookAt(0, 0, -120);
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    /* ============================================================
+       3. CHAPTER 01 — 3D SPIRAL GALAXY WITH CAMERA MODES
+    ============================================================ */
+    let setGalaxyCamMode = null;
+    (function initGalaxyScene() {
+      const canvas = document.getElementById('canvas-galaxy');
+      const stage = document.getElementById('stage-galaxy');
+      if (!hasWebGL || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 200);
+      camera.position.set(0, 7.2, 13.2);
+      camera.lookAt(0, 0, 0);
+
+      const galaxyGroup = new THREE.Group();
+      scene.add(galaxyGroup);
+
+      const count = 32000;
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const branches = 4;
+      const radius = 8.6;
+      const coreColor = new THREE.Color('#fff6d6');
+      const midColor = new THREE.Color('#e8c36b');
+      const outerColor = new THREE.Color('#14b8a6');
+
+      for (let i = 0; i < count; i++) {
+        const r = Math.pow(Math.random(), 1.6) * radius;
+        const branchAngle = ((i % branches) / branches) * Math.PI * 2;
+        const spinAngle = r * 1.18;
+        const spread = (Math.random() - 0.5) * (0.28 + r * 0.16);
+        const spreadY = (Math.random() - 0.5) * (0.7 / (1 + r * 0.42));
+        const spreadZ = (Math.random() - 0.5) * (0.28 + r * 0.16);
+
+        positions[i * 3] = Math.cos(branchAngle + spinAngle) * r + spread;
+        positions[i * 3 + 1] = spreadY;
+        positions[i * 3 + 2] = Math.sin(branchAngle + spinAngle) * r + spreadZ;
+
+        const t = r / radius;
+        const c = new THREE.Color();
+        if (t < 0.36) c.lerpColors(coreColor, midColor, t / 0.36);
+        else c.lerpColors(midColor, outerColor, (t - 0.36) / 0.64);
+
+        colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const galaxyPoints = new THREE.Points(geo, new THREE.PointsMaterial({
+        size: 0.18,
+        map: createSoftParticleTexture('rgba(255,255,255,1)', 'rgba(232,195,107,0.65)'),
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }));
+      galaxyGroup.add(galaxyPoints);
+
+      // Golden Galactic Halo Ring
+      const haloRing = new THREE.Mesh(
+        new THREE.TorusGeometry(9.2, 0.03, 8, 120),
+        new THREE.MeshBasicMaterial({ color: 0xe8c36b, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending })
+      );
+      haloRing.rotation.x = Math.PI / 2;
+      galaxyGroup.add(haloRing);
+
+      const coreSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createSoftParticleTexture('rgba(255,250,225,1)', 'rgba(232,195,107,0.55)'),
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false
+      }));
+      coreSprite.scale.set(5.2, 5.2, 1);
+      galaxyGroup.add(coreSprite);
+
+      let camMode = 'angle';
+      let targetCamPos = new THREE.Vector3(0, 7.2, 13.2);
+      setGalaxyCamMode = function (mode) {
+        camMode = mode;
+        if (mode === 'top') targetCamPos.set(0, 15.5, 0.8);
+        else if (mode === 'fly') targetCamPos.set(0, 2.2, 7.2);
+        else targetCamPos.set(0, 7.2, 13.2);
+      };
+
+      const orbit = { targetRotX: 0.22, targetRotY: 0, rotX: 0.22, rotY: 0 };
+      attachOrbitDrag(canvas, orbit);
+
+      const entry = { canvas, renderer, camera, visible: true, originalParent: stage, baseZ: 13.2 };
+      sceneRegistry.galaxy = entry;
+      resizeRendererToHost(entry);
+
+      let flyT = 0;
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!entry.visible) return;
+        if (!prefersReducedMotion) {
+          galaxyPoints.rotation.y += 0.0026;
+          haloRing.rotation.z -= 0.0012;
+        }
+        if (camMode === 'fly' && !prefersReducedMotion) {
+          flyT += 0.008;
+          targetCamPos.set(Math.sin(flyT) * 7.5, 1.8 + Math.sin(flyT * 1.5) * 1.2, Math.cos(flyT) * 7.5);
+        }
+        camera.position.lerp(targetCamPos, 0.045);
+        camera.lookAt(0, 0, 0);
+
+        orbit.rotX += (orbit.targetRotX - orbit.rotX) * 0.07;
+        orbit.rotY += (orbit.targetRotY - orbit.rotY) * 0.07;
+        galaxyGroup.rotation.x = orbit.rotX;
+        galaxyGroup.rotation.y = orbit.rotY;
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    /* ============================================================
+       4. CHAPTER 02 — 3D STELLAR EVOLUTION + SOLAR FLARE ARCS
+    ============================================================ */
+    const starData = {
+      protostar: {
+        tag: 'المرحلة الأولى — التشكّل',
+        name: 'السديم والنجم الأولي (Protostar)',
+        desc: 'تبدأ نشأة النجم داخل سحابة جزيئية ضخمة من الهيدروجين والغبار الكوني. ومع تجمّع الغاز بفعل الجاذبية نحو المركز ترتفع حرارته وضغطه لملايين الدرجات حتى يبدأ الاندماج النووي بتقدير دقيق.',
+        temp: '2,000 — 3,500 كلفن',
+        mech: 'التجمّع الجاذبي للغاز',
+        life: '100 ألف — 10 ملايين سنة',
+        output: 'نواة نجمية وقرص كوكبي',
+        c1: '#6e1414', c2: '#ff5d1a', c3: '#ffbe55', scale: 0.86, cloudOp: 0.92, jetOp: 0.0, shockOp: 0.0, arcOp: 0.25, speed: 0.95
+      },
+      main_sequence: {
+        tag: 'المرحلة الثانية — الاستقرار والاتزان',
+        name: 'نجم النسق الأساسي (Main-Sequence Star)',
+        desc: 'أطول مراحل النجم وأكثرها استقراراً؛ حيث يتعادل ضغط الإشعاع الناتج عن دمج الهيدروجين إلى هيليوم في النواة مع قوة الجاذبية نحو الداخل، تماماً كشمسنا المسخّرة لخدمة الحياة على الأرض.',
+        temp: '5,500 — 6,200 كلفن',
+        mech: 'توازن الاندماج والجاذبية',
+        life: 'قرابة 10 مليارات سنة (لشبيه الشمس)',
+        output: 'ضوء ودفء مستقران',
+        c1: '#c43b00', c2: '#ff9511', c3: '#fff5b8', scale: 1.06, cloudOp: 0.3, jetOp: 0.0, shockOp: 0.0, arcOp: 0.85, speed: 1.25
+      },
+      red_giant: {
+        tag: 'المرحلة الثالثة — التضخم',
+        name: 'العملاق الأحمر (Red Giant)',
+        desc: 'عندما يستهلك النجم هيدروجين نواته، تنكمش النواة بينما تتمدد الطبقات الخارجية لمئات أضعاف حجمها الأصلي وتبرد نسبياً لتتوهج بلون أحمر قرمزي عميق مهيمن في السماء.',
+        temp: '3,000 — 4,000 كلفن',
+        mech: 'اندماج الهيليوم وتمدد الغلاف',
+        life: 'بضع مئات ملايين السنين',
+        output: 'كربون وأكسجين ورياح نجمية',
+        c1: '#59080f', c2: '#d62828', c3: '#ff8a3d', scale: 1.46, cloudOp: 0.5, jetOp: 0.0, shockOp: 0.0, arcOp: 0.65, speed: 0.8
+      },
+      supernova: {
+        tag: 'المرحلة الرابعة — الانفجار العظيم للنجم',
+        name: 'المستعر الأعظم (Supernova)',
+        desc: 'في النجوم فائقة الكتلة، ينهار القلب الحديدي في أجزاء من الثانية مطلقاً موجة صدمة هائلة تفجر النجم بسطوع قد يضاهي مجرة كاملة، وتتشكل في هذه الظروف العناصر الثقيلة كالحديد والذهب بتقدير الله.',
+        temp: 'أكثر من 100 مليار كلفن بالنواة',
+        mech: 'انهيار النواة وموجة الصدمة',
+        life: 'ثوانٍ للانهيار وأشهر للتوهج',
+        output: 'انتشار العناصر الثقيلة في الفضاء',
+        c1: '#ff2e4c', c2: '#ff9e44', c3: '#ffffff', scale: 0.78, cloudOp: 0.96, jetOp: 0.0, shockOp: 0.96, arcOp: 0.9, speed: 2.9
+      },
+      neutron_star: {
+        tag: 'المرحلة الخامسة — الطارق النابض',
+        name: 'النجم النيوتروني النابض (Neutron Star)',
+        desc: 'بقايا نواة فائقة الكثافة بكتلة تفوق الشمس مضغوطة في كرة قطرها نحو 20 كيلومتراً فقط! يدور النجم النيوتروني بسرعة مذهلة مطلقاً حزمتين إشعاعيتين قطبيتين كمنارة كونية نابضة.',
+        temp: 'نحو 600,000 كلفن (سطحي)',
+        mech: 'ضغط النيوترونات والمجال المغناطيسي',
+        life: 'مليارات السنين',
+        output: 'نبضات راديوية منتظمة',
+        c1: '#0f766e', c2: '#2dd4bf', c3: '#ffffff', scale: 0.56, cloudOp: 0.35, jetOp: 0.96, shockOp: 0.0, arcOp: 0.45, speed: 4.4
+      }
+    };
+
+    let setStarStageVisual = null;
+    (function initStarScene() {
+      const canvas = document.getElementById('canvas-star');
+      const stage = document.getElementById('stage-star');
+      if (!hasWebGL || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+      camera.position.set(0, 0.4, 6.4);
+
+      const starGroup = new THREE.Group();
+      scene.add(starGroup);
+
+      const uniforms = {
+        uTime: { value: 0 },
+        uColor1: { value: new THREE.Color(starData.protostar.c1) },
+        uColor2: { value: new THREE.Color(starData.protostar.c2) },
+        uColor3: { value: new THREE.Color(starData.protostar.c3) }
+      };
+
+      const starMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.45, 64, 64),
+        new THREE.ShaderMaterial({
+          uniforms,
+          vertexShader: `
+            varying vec3 vNormal;
+            varying vec3 vPos;
+            uniform float uTime;
+            void main() {
+              vNormal = normalize(normalMatrix * normal);
+              vPos = position;
+              float disp = sin(position.x * 5.2 + uTime * 2.2) * cos(position.y * 5.2 - uTime * 1.8) * 0.04;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * disp, 1.0);
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vNormal;
+            varying vec3 vPos;
+            uniform float uTime;
+            uniform vec3 uColor1;
+            uniform vec3 uColor2;
+            uniform vec3 uColor3;
+
+            float hash(vec3 p) {
+              p = fract(p * 0.3183099 + 0.1);
+              p *= 17.0;
+              return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+            }
+            float noise(vec3 x) {
+              vec3 i = floor(x); vec3 f = fract(x);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(
+                mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                    mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                    mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z
+              );
+            }
+            float fbm(vec3 p) {
+              float v = 0.0; float a = 0.5;
+              for (int i = 0; i < 5; i++) {
+                v += a * noise(p);
+                p = p * 2.05 + vec3(0.3, -0.2, 0.4);
+                a *= 0.5;
+              }
+              return v;
+            }
+            void main() {
+              vec3 p = normalize(vPos) * 3.5;
+              float n1 = fbm(p + vec3(uTime * 0.25, -uTime * 0.18, uTime * 0.15));
+              float n2 = fbm(p * 2.1 - vec3(uTime * 0.35, uTime * 0.2, -uTime * 0.25) + n1);
+              float heat = smoothstep(0.18, 0.85, n2);
+              vec3 col = mix(uColor1, uColor2, smoothstep(0.1, 0.58, heat));
+              col = mix(col, uColor3, smoothstep(0.55, 0.94, heat));
+              float fresnel = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 2.1);
+              col += uColor3 * fresnel * 0.7;
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `
+        })
+      );
+      starGroup.add(starMesh);
+
+      // 3D Magnetic Solar Flare Arcs
+      const arcGroup = new THREE.Group();
+      const arcMat = new THREE.MeshBasicMaterial({
+        color: 0xffaa44, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      for (let i = 0; i < 3; i++) {
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(1.75 + i * 0.18, 0.028, 10, 64, Math.PI * 1.15), arcMat);
+        arc.rotation.set(i * 1.1, i * 1.7, i * 0.8);
+        arcGroup.add(arc);
+      }
+      starGroup.add(arcGroup);
+
+      const coronaSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createSoftParticleTexture('rgba(255,230,175,0.9)', 'rgba(255,115,40,0.38)'),
+        color: new THREE.Color(starData.protostar.c2),
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      coronaSprite.scale.set(5.4, 5.4, 1);
+      starGroup.add(coronaSprite);
+
+      // Ejecta / Nebula Cloud
+      const pCount = 2400;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const r = 1.7 + Math.random() * 2.7;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        pPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        pPos[i * 3 + 1] = r * Math.cos(phi) * 0.68;
+        pPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({
+        size: 0.14,
+        map: createSoftParticleTexture('rgba(255,255,255,1)', 'rgba(255,140,60,0.6)'),
+        color: new THREE.Color('#ff8c42'),
+        transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const cloudPoints = new THREE.Points(pGeo, pMat);
+      starGroup.add(cloudPoints);
+
+      // Supernova Shockwave Shell
+      const shockMat = new THREE.MeshBasicMaterial({
+        color: 0xffaa66, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
+      });
+      const shockRing = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.4, 64), shockMat);
+      shockRing.rotation.x = Math.PI * 0.35;
+      starGroup.add(shockRing);
+
+      // Neutron Star Pulsar Jets
+      const jetGroup = new THREE.Group();
+      const jetMat = new THREE.MeshBasicMaterial({
+        color: 0x5eead4, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const jetTop = new THREE.Mesh(new THREE.ConeGeometry(0.32, 4.6, 24, 1, true), jetMat);
+      jetTop.position.y = 2.45; jetTop.rotation.x = Math.PI;
+      const jetBot = new THREE.Mesh(new THREE.ConeGeometry(0.32, 4.6, 24, 1, true), jetMat);
+      jetBot.position.y = -2.45;
+      jetGroup.add(jetTop, jetBot);
+      jetGroup.rotation.z = 0.38;
+      starGroup.add(jetGroup);
+
+      let targetCfg = starData.protostar;
+      setStarStageVisual = function (key) { targetCfg = starData[key] || starData.protostar; };
+
+      const orbit = { targetRotX: 0.16, targetRotY: 0, rotX: 0.16, rotY: 0 };
+      attachOrbitDrag(canvas, orbit);
+
+      const entry = { canvas, renderer, camera, visible: false, originalParent: stage, baseZ: 6.4 };
+      sceneRegistry.star = entry;
+      resizeRendererToHost(entry);
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!entry.visible) return;
+        const dt = Math.min(clock.getDelta(), 0.05);
+        uniforms.uTime.value += dt * (prefersReducedMotion ? 0.2 : targetCfg.speed);
+
+        uniforms.uColor1.value.lerp(new THREE.Color(targetCfg.c1), 0.06);
+        uniforms.uColor2.value.lerp(new THREE.Color(targetCfg.c2), 0.06);
+        uniforms.uColor3.value.lerp(new THREE.Color(targetCfg.c3), 0.06);
+        coronaSprite.material.color.lerp(new THREE.Color(targetCfg.c2), 0.06);
+        pMat.color.lerp(new THREE.Color(targetCfg.c2), 0.06);
+        arcMat.color.lerp(new THREE.Color(targetCfg.c3), 0.06);
+        arcMat.opacity += (targetCfg.arcOp * 0.45 - arcMat.opacity) * 0.06;
+
+        const curScale = starMesh.scale.x + (targetCfg.scale - starMesh.scale.x) * 0.06;
+        starMesh.scale.setScalar(curScale);
+        arcGroup.scale.setScalar(curScale);
+        coronaSprite.scale.setScalar(curScale * 4.6);
+
+        pMat.opacity += (targetCfg.cloudOp - pMat.opacity) * 0.06;
+        jetMat.opacity += (targetCfg.jetOp - jetMat.opacity) * 0.07;
+
+        if (targetCfg.shockOp > 0.1) {
+          const pulse = (uniforms.uTime.value * 0.45) % 1.0;
+          shockRing.scale.setScalar(0.6 + pulse * 1.95);
+          shockMat.opacity = (1.0 - pulse) * 0.75;
+        } else {
+          shockMat.opacity *= 0.88;
+        }
+
+        if (!prefersReducedMotion) {
+          starMesh.rotation.y += dt * 0.34 * targetCfg.speed;
+          cloudPoints.rotation.y -= dt * 0.25 * targetCfg.speed;
+          arcGroup.rotation.y += dt * 0.55;
+          arcGroup.rotation.z += dt * 0.3;
+          jetGroup.rotation.y += dt * 4.0;
+        }
+
+        orbit.rotX += (orbit.targetRotX - orbit.rotX) * 0.07;
+        orbit.rotY += (orbit.targetRotY - orbit.rotY) * 0.07;
+        starGroup.rotation.x = orbit.rotX;
+        starGroup.rotation.y = orbit.rotY;
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    /* ============================================================
+       5. CHAPTER 03 — 3D BLACK HOLE + SPACETIME GRAVITY FUNNEL
+    ============================================================ */
+    const bhPresets = {
+      m87: {
+        label: 'M87* — ثقب أسود فائق الكتلة',
+        mass: '6.5 مليار كتلة شمسية',
+        dist: '55 مليون سنة ضوئية',
+        jetOpacity: 0.78,
+        colorHot: '#fff6d8',
+        colorMid: '#f59e0b',
+        colorEdge: '#b91c1c'
+      },
+      sgra: {
+        label: 'الرامي أ* (Sgr A*) — مركز درب التبانة',
+        mass: '4.3 مليون كتلة شمسية',
+        dist: '27,000 سنة ضوئية',
+        jetOpacity: 0.14,
+        colorHot: '#ffffff',
+        colorMid: '#fb923c',
+        colorEdge: '#0f766e'
+      }
+    };
+
+    const bhHotspots = {
+      horizon: '<strong>أفق الحدث (Event Horizon):</strong> الحد الذي تتساوى عنده سرعة الإفلات مع سرعة الضوء؛ فأي مادة أو إشعاع يتجاوز هذا الحد لا يمكنه العودة للخارج.',
+      photon: '<strong>حلقة الفوتونات (Photon Ring):</strong> حلقة ضوئية دقيقة تحيط بظل الثقب الأسود؛ حيث تدور فوتونات الضوء في مدارات غير مستقرة حول الثقب قبل أن تنطلق نحونا.',
+      accretion: '<strong>قرص التراكم (Accretion Disk):</strong> غاز وبلازما شديدة الحرارة تدور بسرعة هائلة حول الثقب الأسود؛ ويبدو الجانب المتجه نحونا أكثر سطوعاً بفعل تأثير دوبلر النسبي.',
+      lensing: '<strong>العدسة الجاذبية (Gravitational Lensing):</strong> تؤدي الجاذبية الفائقة إلى انحناء مسار الضوء القادم من خلف قرص التراكم ليظهر مقوّساً فوق وتحت الظل الأسود.'
+    };
+
+    let bhState = { spin: 0.75, intensity: 1.2, preset: 'm87', showGrid: true, autoFly: false };
+    (function initBlackHoleScene() {
+      const canvas = document.getElementById('canvas-blackhole');
+      const stage = document.getElementById('stage-blackhole');
+      if (!hasWebGL || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 120);
+      camera.position.set(0, 1.85, 8.2);
+      camera.lookAt(0, 0, 0);
+
+      const bhGroup = new THREE.Group();
+      scene.add(bhGroup);
+
+      // Event Horizon
+      bhGroup.add(new THREE.Mesh(
+        new THREE.SphereGeometry(1.22, 64, 64),
+        new THREE.MeshBasicMaterial({ color: 0x000000 })
+      ));
+
+      // Photon Ring
+      const photonUniforms = { uIntensity: { value: 1.2 }, uColor: { value: new THREE.Color('#f5c56b') } };
+      bhGroup.add(new THREE.Mesh(
+        new THREE.SphereGeometry(1.29, 64, 64),
+        new THREE.ShaderMaterial({
+          uniforms: photonUniforms,
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+          vertexShader: `
+            varying vec3 vNormal; varying vec3 vView;
+            void main() {
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+              vNormal = normalize(normalMatrix * normal);
+              vView = normalize(-mv.xyz);
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vNormal; varying vec3 vView;
+            uniform float uIntensity; uniform vec3 uColor;
+            void main() {
+              float ndotv = clamp(dot(vNormal, vView), 0.0, 1.0);
+              float rim = pow(1.0 - ndotv, 4.1);
+              vec3 col = mix(uColor, vec3(1.0, 0.98, 0.9), rim) * rim * 2.2 * uIntensity;
+              gl_FragColor = vec4(col, rim);
+            }
+          `
+        })
+      ));
+
+      // Relativistic Accretion Disk Shader
+      const diskUniforms = {
+        uTime: { value: 0 },
+        uIntensity: { value: 1.2 },
+        uColorHot: { value: new THREE.Color(bhPresets.m87.colorHot) },
+        uColorMid: { value: new THREE.Color(bhPresets.m87.colorMid) },
+        uColorEdge: { value: new THREE.Color(bhPresets.m87.colorEdge) }
+      };
+
+      const diskShaderMat = new THREE.ShaderMaterial({
+        uniforms: diskUniforms,
+        transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+        vertexShader: `
+          varying vec3 vPos;
+          void main() {
+            vPos = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vPos;
+          uniform float uTime; uniform float uIntensity;
+          uniform vec3 uColorHot; uniform vec3 uColorMid; uniform vec3 uColorEdge;
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float noise(vec2 p) {
+            vec2 i = floor(p); vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                       mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+          }
+          void main() {
+            float r = length(vPos.xy);
+            float normR = clamp((r - 1.32) / 3.1, 0.0, 1.0);
+            float angle = atan(vPos.y, vPos.x);
+            float s1 = noise(vec2(r * 4.5, angle * 3.0 + uTime * 2.2 - r * 3.2));
+            float s2 = noise(vec2(r * 9.0, angle * 5.0 + uTime * 3.4 - r * 5.0));
+            float bands = 0.55 + 0.45 * sin(r * 16.0 - uTime * 3.0 + s1 * 4.0);
+            float plasma = (s1 * 0.6 + s2 * 0.4) * bands;
+            float doppler = 0.72 + 0.54 * smoothstep(-1.0, 1.0, -cos(angle - 0.4));
+            float innerFade = smoothstep(0.0, 0.14, normR);
+            float outerFade = 1.0 - smoothstep(0.58, 1.0, normR);
+            float alpha = innerFade * outerFade * (0.45 + plasma * 0.95) * doppler;
+            vec3 col = mix(uColorHot, uColorMid, smoothstep(0.0, 0.42, normR));
+            col = mix(col, uColorEdge, smoothstep(0.42, 0.92, normR));
+            col *= (0.9 + plasma * 0.85) * doppler * uIntensity;
+            gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
+          }
+        `
+      });
+
+      const mainDisk = new THREE.Mesh(new THREE.RingGeometry(1.32, 4.45, 128, 8), diskShaderMat);
+      mainDisk.rotation.x = Math.PI * 0.44;
+      bhGroup.add(mainDisk);
+
+      const lensDisk = new THREE.Mesh(new THREE.RingGeometry(1.26, 2.75, 96, 4), diskShaderMat);
+      lensDisk.rotation.x = 0.08;
+      bhGroup.add(lensDisk);
+
+      // 3D Warped Spacetime Gravity Well Grid!
+      const gridGeo = new THREE.PlaneGeometry(11, 11, 28, 28);
+      gridGeo.rotateX(-Math.PI / 2);
+      const gPos = gridGeo.attributes.position;
+      for (let i = 0; i < gPos.count; i++) {
+        const x = gPos.getX(i), z = gPos.getZ(i);
+        const dist = Math.sqrt(x * x + z * z);
+        const dip = -3.4 / (dist * 0.55 + 0.85);
+        gPos.setY(i, dip - 1.15);
+      }
+      gridGeo.computeVertexNormals();
+      const gravityGrid = new THREE.Mesh(gridGeo, new THREE.MeshBasicMaterial({
+        color: 0xe8c36b, wireframe: true, transparent: true, opacity: 0.22
+      }));
+      bhGroup.add(gravityGrid);
+
+      // Orbiting Embers
+      const emCount = 1400;
+      const emPos = new Float32Array(emCount * 3);
+      for (let i = 0; i < emCount; i++) {
+        const r = 1.5 + Math.random() * 3.5;
+        const a = Math.random() * Math.PI * 2;
+        emPos[i * 3] = Math.cos(a) * r;
+        emPos[i * 3 + 1] = (Math.random() - 0.5) * 0.28;
+        emPos[i * 3 + 2] = Math.sin(a) * r;
+      }
+      const emGeo = new THREE.BufferGeometry();
+      emGeo.setAttribute('position', new THREE.BufferAttribute(emPos, 3));
+      const emPoints = new THREE.Points(emGeo, new THREE.PointsMaterial({
+        size: 0.09,
+        map: createSoftParticleTexture('rgba(255,245,210,1)', 'rgba(245,158,11,0.6)'),
+        transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      emPoints.rotation.x = -0.14;
+      bhGroup.add(emPoints);
+
+      // Relativistic Jets
+      const jetMat = new THREE.MeshBasicMaterial({
+        color: 0xf5d076, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const j1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.34, 6.2, 20, 1, true), jetMat);
+      j1.position.y = 3.2;
+      const j2 = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.05, 6.2, 20, 1, true), jetMat);
+      j2.position.y = -3.2;
+      const jets = new THREE.Group();
+      jets.add(j1, j2);
+      jets.rotation.x = -0.14;
+      bhGroup.add(jets);
+
+      const orbit = { targetRotX: 0.16, targetRotY: 0, rotX: 0.16, rotY: 0 };
+      attachOrbitDrag(canvas, orbit);
+
+      const entry = { canvas, renderer, camera, visible: false, originalParent: stage, baseZ: 8.2 };
+      sceneRegistry.blackhole = entry;
+      resizeRendererToHost(entry);
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!entry.visible) return;
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const preset = bhPresets[bhState.preset] || bhPresets.m87;
+
+        diskUniforms.uTime.value += dt * (prefersReducedMotion ? 0.2 : bhState.spin * 1.5);
+        diskUniforms.uIntensity.value += (bhState.intensity - diskUniforms.uIntensity.value) * 0.1;
+        photonUniforms.uIntensity.value = diskUniforms.uIntensity.value;
+        diskUniforms.uColorHot.value.lerp(new THREE.Color(preset.colorHot), 0.06);
+        diskUniforms.uColorMid.value.lerp(new THREE.Color(preset.colorMid), 0.06);
+        diskUniforms.uColorEdge.value.lerp(new THREE.Color(preset.colorEdge), 0.06);
+        jetMat.opacity += (preset.jetOpacity * 0.45 * bhState.intensity - jetMat.opacity) * 0.06;
+        gravityGrid.visible = bhState.showGrid;
+
+        if (!prefersReducedMotion) {
+          emPoints.rotation.y += dt * bhState.spin * 0.9;
+          gravityGrid.rotation.y += dt * 0.08;
+          if (bhState.autoFly) orbit.targetRotY += dt * 0.42;
+        }
+
+        orbit.rotX += (orbit.targetRotX - orbit.rotX) * 0.07;
+        orbit.rotY += (orbit.targetRotY - orbit.rotY) * 0.07;
+        bhGroup.rotation.x = orbit.rotX;
+        bhGroup.rotation.y = orbit.rotY;
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    /* ============================================================
+       6. CHAPTER 04 — 3D EXOPLANETS + RINGS + MOONS + ORBIT DIAGRAM
+    ============================================================ */
+    const planetCatalog = {
+      trappist1e: {
+        title: 'TRAPPIST-1e',
+        pill: 'TRAPPIST-1e — مجسم كوكبي حي',
+        desc: 'كوكب صخري بحجم مقارب للأرض يدور داخل النطاق المعتدل حول النجم القزم الأحمر TRAPPIST-1 في كوكبة الدلو، ويرصده تلسكوب جيمس ويب لدراسة إمكانية وجود غلاف جوي حوله.',
+        dist: '40.7 سنة ضوئية', period: '6.1 أيام أرضية', radius: '0.92 × نصف قطر الأرض', year: '2017 (سبيتزر وترابيست)',
+        atmoColor: '#2dd4bf', cloudOp: 0.58, ringOp: 0.0, orbitPeriodDays: 6.1, starColor: '#ff5d47', planetColor: '#2dd4bf'
+      },
+      kepler186f: {
+        title: 'Kepler-186f',
+        pill: 'Kepler-186f — أرض فائقة باردة',
+        desc: 'أول كوكب بحجم مقارب للأرض يُكتشف داخل النطاق المعتدل لنجم قزم أحمر. تبلغ حرارته التوازنية نحو 188 كلفن (−85 درجة مئوية) دون غلاف جوي.',
+        dist: '580 سنة ضوئية', period: '129.9 يوماً أرضياً', radius: '1.17 × نصف قطر الأرض', year: '2014 (تلسكوب كيبلر)',
+        atmoColor: '#e8c36b', cloudOp: 0.42, ringOp: 0.22, orbitPeriodDays: 129.9, starColor: '#ff7043', planetColor: '#e8c36b'
+      },
+      proximab: {
+        title: 'Proxima Centauri b',
+        pill: 'Proxima Centauri b — أقرب كوكب خارجي',
+        desc: 'أقرب كوكب خارجي معروف إلى نظامنا الشمسي على بُعد 4.2 سنة ضوئية فقط؛ يدور في النطاق المعتدل حول القزم الأحمر قنطورس الأقرب، ولا تزال طبيعة غلافه الجوي قيد الدراسة.',
+        dist: '4.2 سنة ضوئية', period: '11.2 يوماً أرضياً', radius: '1.02 × نصف قطر الأرض (تقديري)', year: '2016 (المرصد الأوروبي الجنوبي)',
+        atmoColor: '#fb923c', cloudOp: 0.26, ringOp: 0.0, orbitPeriodDays: 11.2, starColor: '#e63946', planetColor: '#fb923c'
+      },
+      hd189733b: {
+        title: 'HD 189733 b',
+        pill: 'HD 189733 b — عملاق غازي أزرق بحلقات',
+        desc: 'عملاق غازي ساخن بلون أزرق كوبالتي لافت؛ تقترب حرارته من 919 درجة مئوية، وتؤكد الأرصاد أن غلافه الجوي غني بجزيئات السيليكات مع رياح فائقة السرعة.',
+        dist: '64.5 سنة ضوئية', period: '2.2 يوم أرضي', radius: '1.14 × نصف قطر المشتري', year: '2005 (مرصد أوت بروفانس)',
+        atmoColor: '#3b82f6', cloudOp: 0.65, ringOp: 0.62, orbitPeriodDays: 2.2, starColor: '#ffd166', planetColor: '#3b82f6'
+      }
+    };
+
+    let activePlanetKey = 'trappist1e';
+    let orbitSpeedMult = 1.0;
+    let setPlanetVisual = null;
+
+    (function initExoplanetScene() {
+      const canvas = document.getElementById('canvas-exoplanet');
+      const stage = document.getElementById('stage-exoplanet');
+      if (!hasWebGL || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.set(0, 0.35, 5.4);
+
+      const sunLight = new THREE.DirectionalLight(0xfff4df, 1.9);
+      sunLight.position.set(5, 2.2, 4.5);
+      scene.add(sunLight);
+      scene.add(new THREE.AmbientLight(0x1b263b, 0.48));
+      const rimLight = new THREE.DirectionalLight(0x14b8a6, 0.65);
+      rimLight.position.set(-5, -1.5, -3);
+      scene.add(rimLight);
+
+      const planetGroup = new THREE.Group();
+      scene.add(planetGroup);
+
+      const textures = {
+        trappist1e: createPlanetTexture('trappist1e'),
+        kepler186f: createPlanetTexture('kepler186f'),
+        proximab: createPlanetTexture('proximab'),
+        hd189733b: createPlanetTexture('hd189733b')
+      };
+      const cloudTex = createCloudTexture(99);
+
+      const planetMat = new THREE.MeshStandardMaterial({ map: textures.trappist1e, roughness: 0.72, metalness: 0.08 });
+      const planetMesh = new THREE.Mesh(new THREE.SphereGeometry(1.5, 64, 64), planetMat);
+      planetGroup.add(planetMesh);
+
+      const cloudMat = new THREE.MeshStandardMaterial({ map: cloudTex, transparent: true, opacity: 0.58, depthWrite: false, roughness: 0.9 });
+      const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(1.535, 64, 64), cloudMat);
+      planetGroup.add(cloudMesh);
+
+      // 3D Planetary Ring System
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xe8c36b, transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const ringMesh = new THREE.Mesh(new THREE.RingGeometry(1.92, 2.68, 96), ringMat);
+      ringMesh.rotation.x = Math.PI * 0.43;
+      ringMesh.rotation.y = 0.2;
+      planetGroup.add(ringMesh);
+
+      // Atmospheric Fresnel Halo
+      const atmoUniforms = { uColor: { value: new THREE.Color(planetCatalog.trappist1e.atmoColor) } };
+      planetGroup.add(new THREE.Mesh(
+        new THREE.SphereGeometry(1.65, 64, 64),
+        new THREE.ShaderMaterial({
+          uniforms: atmoUniforms,
+          transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
+          vertexShader: `
+            varying vec3 vNormal; varying vec3 vView;
+            void main() {
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+              vNormal = normalize(normalMatrix * normal);
+              vView = normalize(-mv.xyz);
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vNormal; varying vec3 vView; uniform vec3 uColor;
+            void main() {
+              float intensity = pow(0.66 - dot(vNormal, vView), 3.3);
+              gl_FragColor = vec4(uColor, 1.0) * max(intensity, 0.0) * 1.45;
+            }
+          `
+        })
+      ));
+
+      // Orbiting Moon
+      const moonOrbit = new THREE.Group();
+      const moonMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.17, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
+      );
+      moonMesh.position.set(2.45, 0.28, 0);
+      moonOrbit.add(moonMesh);
+      planetGroup.add(moonOrbit);
+
+      let targetAtmo = new THREE.Color(planetCatalog.trappist1e.atmoColor);
+      let targetCloudOp = planetCatalog.trappist1e.cloudOp;
+      let targetRingOp = planetCatalog.trappist1e.ringOp;
+      let zoomPulse = 0;
+
+      setPlanetVisual = function (key) {
+        activePlanetKey = key;
+        const cfg = planetCatalog[key];
+        if (!cfg) return;
+        planetMat.map = textures[key];
+        planetMat.needsUpdate = true;
+        targetAtmo = new THREE.Color(cfg.atmoColor);
+        targetCloudOp = cfg.cloudOp;
+        targetRingOp = cfg.ringOp;
+        zoomPulse = 0.85;
+      };
+
+      const orbit = { targetRotX: 0.14, targetRotY: 0, rotX: 0.14, rotY: 0 };
+      attachOrbitDrag(canvas, orbit);
+
+      const entry = { canvas, renderer, camera, visible: false, originalParent: stage, baseZ: 5.4 };
+      sceneRegistry.exoplanet = entry;
+      resizeRendererToHost(entry);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!entry.visible) return;
+        atmoUniforms.uColor.value.lerp(targetAtmo, 0.07);
+        cloudMat.opacity += (targetCloudOp - cloudMat.opacity) * 0.07;
+        ringMat.opacity += (targetRingOp - ringMat.opacity) * 0.07;
+        if (zoomPulse > 0.01) {
+          zoomPulse *= 0.9;
+          planetGroup.scale.setScalar(1.0 - zoomPulse * 0.14);
+        } else {
+          planetGroup.scale.setScalar(1.0);
+        }
+
+        if (!prefersReducedMotion) {
+          planetMesh.rotation.y += 0.0036;
+          cloudMesh.rotation.y += 0.0048;
+          moonOrbit.rotation.y += 0.009;
+          ringMesh.rotation.z += 0.0015;
+        }
+
+        orbit.rotX += (orbit.targetRotX - orbit.rotX) * 0.07;
+        orbit.rotY += (orbit.targetRotY - orbit.rotY) * 0.07;
+        planetGroup.rotation.x = orbit.rotX;
+        planetGroup.rotation.y = orbit.rotY;
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    // Orbital Diagram Canvas 2D
+    (function initOrbitDiagram() {
+      const c = document.getElementById('orbit-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      let angle = 0;
+      function draw() {
+        requestAnimationFrame(draw);
+        const rect = c.getBoundingClientRect();
+        if (rect.width < 10) return;
+        if (c.width !== Math.floor(rect.width) || c.height !== Math.floor(rect.height)) {
+          c.width = Math.floor(rect.width); c.height = Math.floor(rect.height);
+        }
+        const w = c.width, h = c.height, cx = w / 2, cy = h / 2;
+        const rx = Math.min(w * 0.38, 170), ry = Math.min(h * 0.34, 54);
+        const cfg = planetCatalog[activePlanetKey];
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(20, 184, 166, 0.16)'; ctx.lineWidth = 14; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(232, 195, 107, 0.42)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.stroke();
+        ctx.restore();
+
+        const sg = ctx.createRadialGradient(cx, cy, 2, cx, cy, 24);
+        sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.45, cfg.starColor); sg.addColorStop(1, 'rgba(232,195,107,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill();
+
+        const baseVel = 0.028 * (10 / Math.max(2.2, Math.sqrt(cfg.orbitPeriodDays)));
+        if (!prefersReducedMotion) angle += baseVel * orbitSpeedMult;
+        const px = cx + Math.cos(angle) * rx, py = cy + Math.sin(angle) * ry;
+
+        ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = 'rgba(232,195,107,0.28)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fillStyle = cfg.planetColor; ctx.fill();
+      }
+      draw();
+    })();
+
+    /* ============================================================
+       7. CHAPTER 05 — 3D COSMIC WEB + HORIZON ASTROLABE RINGS
+    ============================================================ */
+    let setMysteryFocus = null;
+    (function initUnknownScene() {
+      const canvas = document.getElementById('canvas-unknown');
+      const stage = document.getElementById('stage-unknown');
+      if (!hasWebGL || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+      camera.position.set(0, 0, 11.8);
+
+      const webGroup = new THREE.Group();
+      scene.add(webGroup);
+
+      const nodeCount = 120;
+      const nodes = [];
+      const nodePos = new Float32Array(nodeCount * 3);
+      for (let i = 0; i < nodeCount; i++) {
+        const r = 1.5 + Math.random() * 4.1;
+        const t = Math.random() * Math.PI * 2;
+        const p = Math.acos(2 * Math.random() - 1);
+        const x = r * Math.sin(p) * Math.cos(t);
+        const y = r * Math.cos(p);
+        const z = r * Math.sin(p) * Math.sin(t);
+        nodes.push(new THREE.Vector3(x, y, z));
+        nodePos[i * 3] = x; nodePos[i * 3 + 1] = y; nodePos[i * 3 + 2] = z;
+      }
+
+      const lineCoords = [];
+      for (let i = 0; i < nodeCount; i++) {
+        for (let j = i + 1; j < nodeCount; j++) {
+          if (nodes[i].distanceTo(nodes[j]) < 2.35) {
+            lineCoords.push(nodes[i].x, nodes[i].y, nodes[i].z, nodes[j].x, nodes[j].y, nodes[j].z);
+          }
+        }
+      }
+
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineCoords, 3));
+      const lineMat = new THREE.LineBasicMaterial({ color: 0xe8c36b, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending });
+      webGroup.add(new THREE.LineSegments(lineGeo, lineMat));
+
+      const nodeGeo = new THREE.BufferGeometry();
+      nodeGeo.setAttribute('position', new THREE.BufferAttribute(nodePos, 3));
+      const nodeMat = new THREE.PointsMaterial({
+        size: 0.36,
+        map: createSoftParticleTexture('rgba(255,255,255,1)', 'rgba(20,184,166,0.68)'),
+        color: new THREE.Color('#5eead4'),
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      webGroup.add(new THREE.Points(nodeGeo, nodeMat));
+
+      // Outer Golden Horizon Rings
+      const hRing1 = new THREE.Mesh(
+        new THREE.TorusGeometry(5.6, 0.035, 10, 100),
+        new THREE.MeshBasicMaterial({ color: 0xe8c36b, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending })
+      );
+      const hRing2 = new THREE.Mesh(
+        new THREE.TorusGeometry(5.9, 0.025, 10, 100),
+        new THREE.MeshBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending })
+      );
+      hRing2.rotation.x = Math.PI / 2.2;
+      webGroup.add(hRing1, hRing2);
+
+      const mysteryColors = [
+        { line: '#e8c36b', node: '#5eead4', label: 'الشبكة الكونية — خيوط المادة المظلمة', scale: 1.0 },
+        { line: '#14b8a6', node: '#f5d076', label: 'تسارع اتساع السماء — الطاقة المظلمة', scale: 1.2 },
+        { line: '#38bdf8', node: '#bae6fd', label: 'آلاف الأنظمة الكوكبية المرصودة', scale: 0.94 },
+        { line: '#f59e0b', node: '#fde68a', label: 'حدود الأفق الكوني — ما وراء الرصد', scale: 1.12 }
+      ];
+
+      let targetM = mysteryColors[0];
+      setMysteryFocus = function (idx) {
+        targetM = mysteryColors[idx] || mysteryColors[0];
+        const pill = document.getElementById('unknown-live-pill');
+        if (pill) pill.innerHTML = '<span class="live-dot"></span> ' + targetM.label;
+      };
+
+      const orbit = { targetRotX: 0.2, targetRotY: 0, rotX: 0.2, rotY: 0 };
+      attachOrbitDrag(canvas, orbit);
+
+      const entry = { canvas, renderer, camera, visible: false, originalParent: stage, baseZ: 11.8 };
+      sceneRegistry.unknown = entry;
+      resizeRendererToHost(entry);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!entry.visible) return;
+        lineMat.color.lerp(new THREE.Color(targetM.line), 0.06);
+        nodeMat.color.lerp(new THREE.Color(targetM.node), 0.06);
+        const s = webGroup.scale.x + (targetM.scale - webGroup.scale.x) * 0.05;
+        webGroup.scale.setScalar(s);
+
+        if (!prefersReducedMotion) {
+          orbit.targetRotY += 0.0028;
+          hRing1.rotation.z += 0.004;
+          hRing2.rotation.y -= 0.0035;
+        }
+        orbit.rotX += (orbit.targetRotX - orbit.rotX) * 0.06;
+        orbit.rotY += (orbit.targetRotY - orbit.rotY) * 0.06;
+        webGroup.rotation.x = orbit.rotX;
+        webGroup.rotation.y = orbit.rotY;
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    /* ============================================================
+       8. CHAPTER 06 — 3D CELESTIAL GEOMETRIC DOME & STAR-LIGHT BLOOM
+    ============================================================ */
+    (function initFinaleScene() {
+      const canvas = document.getElementById('canvas-finale');
+      const stage = document.getElementById('stage-finale');
+      if (!hasWebGL || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+      camera.position.set(0, 0, 10.5);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      // Luminous Star-Dust Bloom
+      const count = 4600;
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const cA = new THREE.Color('#e8c36b');
+      const cB = new THREE.Color('#14b8a6');
+      const cC = new THREE.Color('#fff5d6');
+      for (let i = 0; i < count; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const r = Math.pow(Math.random(), 0.72) * 6.0;
+        pos[i * 3] = Math.cos(t) * r + (Math.random() - 0.5) * 1.5;
+        pos[i * 3 + 1] = Math.sin(t) * r * 0.62 + (Math.random() - 0.5) * 1.4;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 4.5;
+        const c = new THREE.Color().lerpColors(i % 3 === 0 ? cC : cA, cB, Math.random());
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      group.add(new THREE.Points(geo, new THREE.PointsMaterial({
+        size: 0.21,
+        map: createSoftParticleTexture('rgba(255,255,255,1)', 'rgba(232,195,107,0.52)'),
+        vertexColors: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+      })));
+
+      // Delicate 3D Geometric Celestial Dome Wireframe
+      const dome = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(4.8, 1),
+        new THREE.MeshBasicMaterial({ color: 0xe8c36b, wireframe: true, transparent: true, opacity: 0.14 })
+      );
+      group.add(dome);
+
+      const orbit = { targetRotX: 0, targetRotY: 0, rotX: 0, rotY: 0 };
+      attachOrbitDrag(canvas, orbit);
+
+      const entry = { canvas, renderer, camera, visible: false, originalParent: stage, baseZ: 10.5 };
+      sceneRegistry.finale = entry;
+      resizeRendererToHost(entry);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!entry.visible) return;
+        if (!prefersReducedMotion) {
+          group.rotation.z += 0.0014;
+          dome.rotation.y += 0.003;
+          dome.rotation.x += 0.0015;
+        }
+        orbit.rotX += (orbit.targetRotX - orbit.rotX) * 0.05;
+        orbit.rotY += (orbit.targetRotY - orbit.rotY) * 0.05;
+        group.rotation.x = orbit.rotX;
+        group.rotation.y = orbit.rotY;
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    /* ============================================================
+       9. VISIBILITY PAUSE/RESUME & RESIZE
+    ============================================================ */
+    const stageObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const id = en.target.id.replace('stage-', '');
+        if (sceneRegistry[id]) {
+          sceneRegistry[id].visible = en.isIntersecting;
+          if (en.isIntersecting) resizeRendererToHost(sceneRegistry[id]);
+        }
+      });
+    }, { threshold: 0.05 });
+
+    Object.keys(sceneRegistry).forEach((k) => {
+      const el = document.getElementById('stage-' + k);
+      if (el) stageObserver.observe(el);
+    });
+
+    window.addEventListener('resize', () => {
+      Object.values(sceneRegistry).forEach(resizeRendererToHost);
+    });
+
+    /* ============================================================
+       10. PROCEDURAL SERENE AMBIENT AUDIO (OFF BY DEFAULT)
+    ============================================================ */
+    let audioCtx = null, masterGain = null, audioOn = false;
+    const audioBtn = document.getElementById('audio-toggle');
+    const audioLabel = document.getElementById('audio-label');
+
+    function initAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0001;
+      masterGain.connect(audioCtx.destination);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 320;
+      filter.connect(masterGain);
+
+      [73.42, 110.0, 146.83].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        osc.frequency.value = freq;
+        g.gain.value = i === 0 ? 0.16 : 0.11;
+        osc.connect(g);
+        g.connect(filter);
+        osc.start();
+      });
+
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.frequency.value = 0.08;
+      lfoGain.gain.value = 110;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+      lfo.start();
+    }
+
+    audioBtn.addEventListener('click', () => {
+      try {
+        if (!audioCtx) initAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        audioOn = !audioOn;
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.linearRampToValueAtTime(audioOn ? 0.2 : 0.0001, now + 0.7);
+        audioBtn.classList.toggle('active', audioOn);
+        audioBtn.setAttribute('aria-pressed', String(audioOn));
+        audioLabel.textContent = audioOn ? 'الصوت: يعمل' : 'الصوت: متوقف';
+      } catch (e) {
+        audioLabel.textContent = 'الصوت غير مدعوم';
+      }
+    });
+
+    /* ============================================================
+       11. UI INTERACTIONS, 3D CARD TILT, AUTO-TOUR & MODAL ZOOM
+    ============================================================ */
+    (function runPreloader() {
+      const bar = document.getElementById('loader-bar');
+      const pre = document.getElementById('preloader');
+      const st = document.getElementById('loader-status');
+      let p = 0;
+      const timer = setInterval(() => {
+        p += 24;
+        if (p >= 100) {
+          bar.style.width = '100%';
+          st.textContent = 'اكتملت تهيئة آفاق الملكوت ثلاثية الأبعاد';
+          clearInterval(timer);
+          setTimeout(() => pre.classList.add('hidden'), 300);
+        } else {
+          bar.style.width = p + '%';
+        }
+      }, 90);
+    })();
+
+    document.getElementById('enter-btn').addEventListener('click', () => {
+      warpSpeed = 1.75;
+      document.getElementById('cosmos').scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
+
+    const backTopBtn = document.getElementById('back-to-top');
+    const scrollTopFn = () => window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    backTopBtn.addEventListener('click', scrollTopFn);
+    document.getElementById('restart-journey-btn').addEventListener('click', scrollTopFn);
+
+    // 3D Interactive Card Tilt + Magnetic CTA + Cursor Glow
+    if (!prefersReducedMotion) {
+      document.querySelectorAll('.cta-magnetic').forEach((btn) => {
+        btn.addEventListener('mousemove', (e) => {
+          const r = btn.getBoundingClientRect();
+          btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.18}px)`;
+        });
+        btn.addEventListener('mouseleave', () => { btn.style.transform = 'translate(0, 0)'; });
+      });
+
+      document.querySelectorAll('.tilt-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -10;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 10;
+          card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+        });
+        card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+      });
+
+      const glow = document.getElementById('cursor-glow');
+      window.addEventListener('mousemove', (e) => {
+        glow.style.opacity = '1';
+        glow.style.left = e.clientX + 'px';
+        glow.style.top = e.clientY + 'px';
+      });
+    }
+
+    // Scroll Progress & Active Chapter Tracking
+    const sections = Array.from(document.querySelectorAll('section.chapter-section'));
+    const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+    const railDots = Array.from(document.querySelectorAll('.rail-dot'));
+    const progressEl = document.getElementById('scroll-progress');
+
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      progressEl.style.width = Math.min(100, (scrollY / maxScroll) * 100) + '%';
+      backTopBtn.classList.toggle('visible', scrollY > 420);
+
+      let currentId = 'hero';
+      for (const sec of sections) {
+        if (scrollY >= sec.offsetTop - window.innerHeight * 0.42) currentId = sec.id;
+      }
+      navLinks.forEach((a) => a.classList.toggle('active', a.dataset.section === currentId));
+      railDots.forEach((d) => d.classList.toggle('active', d.dataset.target === currentId));
+    }, { passive: true });
+
+    railDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const target = document.getElementById(dot.dataset.target);
+        if (target) target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
+    });
+
+    // Mobile Menu
+    const drawer = document.getElementById('mobile-drawer');
+    const toggleDrawer = (open) => { drawer.classList.toggle('open', open); drawer.setAttribute('aria-hidden', String(!open)); };
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleDrawer(true));
+    document.getElementById('mobile-close-btn').addEventListener('click', () => toggleDrawer(false));
+    document.querySelectorAll('.mobile-link').forEach((a) => a.addEventListener('click', () => toggleDrawer(false)));
+
+    // Scroll Reveal & Animated Counters
+    let countersStarted = false;
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('in-view');
+          if (!countersStarted && en.target.querySelector('.counter')) {
+            countersStarted = true;
+            document.querySelectorAll('.counter').forEach((el) => {
+              const target = parseFloat(el.dataset.target);
+              const dec = parseInt(el.dataset.decimals || '0', 10);
+              const start = performance.now();
+              function step(now) {
+                const t = Math.min(1, (now - start) / 1500);
+                el.textContent = (target * (1 - Math.pow(1 - t, 3))).toFixed(dec);
+                if (t < 1) requestAnimationFrame(step);
+              }
+              requestAnimationFrame(step);
+            });
+          }
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+
+    // Chapter 01 Galaxy Camera Buttons
+    document.querySelectorAll('[data-galaxy-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-galaxy-cam]').forEach((b) => b.classList.toggle('active', b === btn));
+        if (setGalaxyCamMode) setGalaxyCamMode(btn.dataset.galaxyCam);
+      });
+    });
+
+    // Chapter 02 Stellar Evolution + Auto-Cycle Tour
+    const stageKeys = ['protostar', 'main_sequence', 'red_giant', 'supernova', 'neutron_star'];
+    let starTourInterval = null;
+    const starTourBtn = document.getElementById('star-tour-btn');
+
+    function activateStarStage(key) {
+      const d = starData[key];
+      if (!d) return;
+      document.querySelectorAll('#star-timeline .stage-btn').forEach((b) => {
+        const active = b.dataset.stage === key;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      document.getElementById('star-tag').textContent = d.tag;
+      document.getElementById('star-name').textContent = d.name;
+      document.getElementById('star-desc').textContent = d.desc;
+      document.getElementById('star-temp').textContent = d.temp;
+      document.getElementById('star-mech').textContent = d.mech;
+      document.getElementById('star-life').textContent = d.life;
+      document.getElementById('star-output').textContent = d.output;
+      if (setStarStageVisual) setStarStageVisual(key);
+    }
+
+    document.querySelectorAll('#star-timeline .stage-btn').forEach((btn) => {
+      btn.addEventListener('click', () => activateStarStage(btn.dataset.stage));
+    });
+
+    starTourBtn.addEventListener('click', () => {
+      if (starTourInterval) {
+        clearInterval(starTourInterval);
+        starTourInterval = null;
+        starTourBtn.classList.remove('active');
+        starTourBtn.textContent = '▶ جولة تلقائية';
+      } else {
+        let idx = stageKeys.indexOf(document.querySelector('#star-timeline .stage-btn.active')?.dataset.stage || 'protostar');
+        starTourBtn.classList.add('active');
+        starTourBtn.textContent = '⏸ إيقاف الجولة';
+        starTourInterval = setInterval(() => {
+          idx = (idx + 1) % stageKeys.length;
+          activateStarStage(stageKeys[idx]);
+        }, 3200);
+      }
+    });
+
+    // Chapter 03 Black Hole Controls
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.bh;
+        const p = bhPresets[key];
+        if (!p) return;
+        bhState.preset = key;
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.getElementById('bh-mass').textContent = p.mass;
+        document.getElementById('bh-dist').textContent = p.dist;
+        document.getElementById('bh-live-label').innerHTML = '<span class="live-dot"></span> ' + p.label;
+      });
+    });
+
+    document.getElementById('bh-grid-toggle').addEventListener('click', function () {
+      bhState.showGrid = !bhState.showGrid;
+      this.classList.toggle('active', bhState.showGrid);
+    });
+
+    document.getElementById('bh-autofly-btn').addEventListener('click', function () {
+      bhState.autoFly = !bhState.autoFly;
+      this.classList.toggle('active', bhState.autoFly);
+    });
+
+    document.getElementById('bh-spin-slider').addEventListener('input', (e) => {
+      bhState.spin = parseFloat(e.target.value);
+      document.getElementById('spin-val').textContent = bhState.spin.toFixed(2) + 'x';
+    });
+
+    document.getElementById('bh-intensity-slider').addEventListener('input', (e) => {
+      bhState.intensity = parseFloat(e.target.value);
+      document.getElementById('intensity-val').textContent = Math.round(bhState.intensity * 100) + '%';
+    });
+
+    document.querySelectorAll('#bh-hotspots .hotspot-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#bh-hotspots .hotspot-tab').forEach((t) => t.classList.toggle('active', t === tab));
+        document.getElementById('bh-hotspot-text').innerHTML = bhHotspots[tab.dataset.hotspot] || '';
+      });
+    });
+
+    // Chapter 04 Exoplanets
+    document.querySelectorAll('#planet-selector .planet-card-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.planet;
+        const p = planetCatalog[key];
+        if (!p) return;
+        document.querySelectorAll('#planet-selector .planet-card-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.getElementById('planet-title').textContent = p.title;
+        document.getElementById('planet-desc').textContent = p.desc;
+        document.getElementById('planet-dist').textContent = p.dist;
+        document.getElementById('planet-period').textContent = p.period;
+        document.getElementById('planet-radius').textContent = p.radius;
+        document.getElementById('planet-year').textContent = p.year;
+        document.getElementById('planet-live-pill').innerHTML = '<span class="live-dot"></span> ' + p.pill;
+        if (setPlanetVisual) setPlanetVisual(key);
+      });
+    });
+
+    document.getElementById('orbit-speed-slider').addEventListener('input', (e) => {
+      orbitSpeedMult = parseFloat(e.target.value);
+      document.getElementById('orbit-speed-val').textContent = orbitSpeedMult.toFixed(1) + 'x';
+    });
+
+    // Chapter 05 Mysteries
+    document.querySelectorAll('#mystery-cards .mystery-card').forEach((card) => {
+      const activate = () => {
+        document.querySelectorAll('#mystery-cards .mystery-card').forEach((c) => c.classList.toggle('active', c === card));
+        if (setMysteryFocus) setMysteryFocus(parseInt(card.dataset.mystery, 10));
+      };
+      card.addEventListener('click', activate);
+      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
+    });
+
+    // Fullscreen 3D Inspector Modal with Zoom +/-
+    const modal = document.getElementById('inspector-modal');
+    const modalHost = document.getElementById('inspector-host');
+    const modalTitle = document.getElementById('inspector-title');
+    let inspectedKey = null;
+
+    function openInspector(key) {
+      const entry = sceneRegistry[key];
+      if (!entry) return;
+      inspectedKey = key;
+      entry.visible = true;
+      modalTitle.textContent = entry.originalParent.dataset.sceneTitle || 'معاينة ثلاثية الأبعاد';
+      modalHost.appendChild(entry.canvas);
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('locked');
+      setTimeout(() => resizeRendererToHost(entry), 60);
+    }
+
+    function closeInspector() {
+      if (!inspectedKey) return;
+      const entry = sceneRegistry[inspectedKey];
+      if (entry) {
+        if (entry.baseZ) entry.camera.position.z = entry.baseZ;
+        entry.originalParent.appendChild(entry.canvas);
+        setTimeout(() => resizeRendererToHost(entry), 60);
+      }
+      inspectedKey = null;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('locked');
+    }
+
+    document.getElementById('zoom-in-btn').addEventListener('click', () => {
+      const entry = inspectedKey && sceneRegistry[inspectedKey];
+      if (entry) entry.camera.position.z = Math.max(2.6, entry.camera.position.z * 0.85);
+    });
+
+    document.getElementById('zoom-out-btn').addEventListener('click', () => {
+      const entry = inspectedKey && sceneRegistry[inspectedKey];
+      if (entry) entry.camera.position.z = Math.min(24, entry.camera.position.z * 1.18);
+    });
+
+    document.querySelectorAll('[data-expand]').forEach((btn) => {
+      btn.addEventListener('click', () => openInspector(btn.dataset.expand));
+    });
+    document.getElementById('close-inspector-btn').addEventListener('click', closeInspector);
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInspector(); });
+  })();
+  </script>
+</body>
+</html>
